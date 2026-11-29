@@ -45,6 +45,8 @@ export interface ShareCardModel {
   shareSummary: string;
 }
 
+export const OKNEXUS_WHITE_LOGO_PATH = '/brand/oknexus-logo-white.png';
+
 export const SHARE_CARD_VARIANTS: readonly ShareCardVariant[] = [
   'portfolio',
   'referrals',
@@ -56,6 +58,195 @@ export const SHARE_CARD_TIMEFRAMES: readonly ShareCardTimeframe[] = [
   '7d',
   '30d',
 ] as const;
+
+export interface ShareCardLinkSnapshot {
+  variant: ShareCardVariant;
+  timeframe: ShareCardTimeframe;
+  handle: string;
+  initials: string;
+  badgeLabel: string;
+  headlineValue: string;
+  deltaLabel: string;
+  isPositive: boolean;
+  referralCode: string;
+  showRefCode: boolean;
+  subMetrics: Array<{ label: string; value: string }>;
+  shareSummary: string;
+}
+
+function clampText(value: string | null | undefined, maxLen: number, fallback = ''): string {
+  const cleaned = (value ?? '').replace(/[\r\n\t]+/g, ' ').trim();
+  if (!cleaned) return fallback;
+  return cleaned.slice(0, maxLen);
+}
+
+/**
+ * Serializes a share card snapshot into compact, sanitized URLSearchParams
+ * used by both `/share` (OpenGraph page) and `/api/share-card/image` (OG PNG).
+ */
+export function buildShareCardQueryString(params: {
+  user: ShareCardUserInput;
+  model: ShareCardModel;
+  showRefCode: boolean;
+}): string {
+  const { user, model, showRefCode } = params;
+  const sp = new URLSearchParams();
+  sp.set('v', model.variant);
+  sp.set('tf', model.timeframeLabel);
+  sp.set('h', clampText(user.handle, 32, '@okn_member'));
+  sp.set('ini', clampText(user.initials, 3, 'OK').toUpperCase());
+  sp.set('b', clampText(model.badgeLabel, 28, 'Portfolio'));
+  sp.set('val', clampText(model.headlineValue, 28, '$1,428.50'));
+  sp.set('d', clampText(model.deltaLabel, 36, '+$142.50'));
+  sp.set('pos', model.isPositive ? '1' : '0');
+  sp.set('showRef', showRefCode ? '1' : '0');
+  if (showRefCode && user.referralCode) {
+    sp.set('ref', clampText(user.referralCode, 28, 'ref_dev'));
+  }
+
+  model.subMetrics.slice(0, 3).forEach((m, idx) => {
+    sp.set(`m${idx + 1}l`, clampText(m.label, 18));
+    sp.set(`m${idx + 1}v`, clampText(m.value, 22));
+  });
+
+  sp.set('s', clampText(model.shareSummary, 180));
+  return sp.toString();
+}
+
+/**
+ * Parses and sanitizes query parameters for `/share` and `/api/share-card/image`.
+ */
+export function parseShareCardQueryParams(
+  raw: Record<string, string | string[] | undefined>,
+): ShareCardLinkSnapshot {
+  const pick = (key: string): string | undefined => {
+    const val = raw[key];
+    return Array.isArray(val) ? val[0] : val;
+  };
+
+  const rawVariant = pick('v');
+  const variant: ShareCardVariant =
+    rawVariant === 'referrals' || rawVariant === 'profile' || rawVariant === 'portfolio'
+      ? rawVariant
+      : 'portfolio';
+
+  const rawTf = pick('tf');
+  const timeframe: ShareCardTimeframe =
+    rawTf === '7d' || rawTf === '30d' || rawTf === '24h' ? rawTf : '24h';
+
+  const handle = clampText(pick('h'), 32, '@okn_member');
+  const initials = clampText(pick('ini'), 3, handle.replace(/^@/, '').slice(0, 2) || 'OK').toUpperCase();
+  const badgeLabel = clampText(
+    pick('b'),
+    28,
+    variant === 'referrals' ? 'Referrals' : variant === 'profile' ? 'Profile' : 'Portfolio',
+  );
+  const headlineValue = clampText(pick('val'), 28, '$1,428.50');
+  const deltaLabel = clampText(pick('d'), 36, '+$142.50');
+  const isPositive = pick('pos') !== '0';
+  const showRefCode = pick('showRef') !== '0';
+  const referralCode = clampText(pick('ref'), 28, 'ref_dev');
+
+  const subMetrics: Array<{ label: string; value: string }> = [];
+  for (let i = 1; i <= 3; i += 1) {
+    const label = clampText(pick(`m${i}l`), 18);
+    const value = clampText(pick(`m${i}v`), 22);
+    if (label && value) {
+      subMetrics.push({ label, value });
+    }
+  }
+
+  const fallbackMetrics =
+    variant === 'referrals'
+      ? [
+          { label: 'Invites', value: '14' },
+          { label: 'BNB Earned', value: '0.238 BNB' },
+          { label: 'Commission', value: '12.5%' },
+        ]
+      : variant === 'profile'
+        ? [
+            { label: 'Tier', value: 'Tier 2' },
+            { label: 'Streak', value: '6d' },
+            { label: 'Portfolio', value: '$1,428.50' },
+          ]
+        : [
+            { label: 'OK Points', value: '135' },
+            { label: 'Streak', value: '6d' },
+            { label: 'Referrals', value: '14' },
+          ];
+
+  const shareSummary = clampText(
+    pick('s'),
+    180,
+    `${handle} on OKNexus — ${badgeLabel}: ${headlineValue} (${deltaLabel} ${timeframe}).`,
+  );
+
+  return {
+    variant,
+    timeframe,
+    handle,
+    initials,
+    badgeLabel,
+    headlineValue,
+    deltaLabel,
+    isPositive,
+    referralCode,
+    showRefCode,
+    subMetrics: subMetrics.length > 0 ? subMetrics : fallbackMetrics,
+    shareSummary,
+  };
+}
+
+export interface SocialSharePayload {
+  title: string;
+  caption: string;
+  fullCaption: string;
+  sharePageUrl: string;
+  ogImageUrl: string;
+  referralUrl: string;
+  xShareUrl: string;
+  telegramShareUrl: string;
+  filename: string;
+}
+
+/**
+ * Builds unified social-sharing URLs and captions so every share channel
+ * (Native Share with PNG file + text, X, Telegram, Copy Link) carries both
+ * the user's caption text and the rich OKNexus card image.
+ */
+export function buildSocialSharePayload(params: {
+  origin: string;
+  user: ShareCardUserInput;
+  model: ShareCardModel;
+  showRefCode: boolean;
+}): SocialSharePayload {
+  const { origin, user, model, showRefCode } = params;
+  const safeOrigin = (origin || 'https://okn.network').replace(/\/+$/, '');
+  const qs = buildShareCardQueryString({ user, model, showRefCode });
+  const sharePageUrl = `${safeOrigin}/share?${qs}`;
+  const ogImageUrl = `${safeOrigin}/api/share-card/image?${qs}`;
+  const referralUrl = `https://t.me/okntest001_bot?start=${encodeURIComponent(user.referralCode)}`;
+
+  const baseSummary = model.shareSummary.trim();
+  const caption = showRefCode
+    ? baseSummary
+    : baseSummary.replace(/\s*Join with code\s+[^\s.]+\.?/i, '').trim() || baseSummary;
+
+  const fullCaption = `${caption}\n${sharePageUrl}`;
+  const title = `OKNexus · ${model.badgeLabel}`;
+
+  return {
+    title,
+    caption,
+    fullCaption,
+    sharePageUrl,
+    ogImageUrl,
+    referralUrl,
+    xShareUrl: `https://twitter.com/intent/tweet?text=${encodeURIComponent(caption)}&url=${encodeURIComponent(sharePageUrl)}`,
+    telegramShareUrl: `https://t.me/share/url?url=${encodeURIComponent(sharePageUrl)}&text=${encodeURIComponent(caption)}`,
+    filename: `oknexus-${model.variant}-${model.timeframeLabel}.png`,
+  };
+}
 
 /**
  * Resolves the contextual share card variant for a given app pathname.
@@ -111,6 +302,13 @@ const CURVE_SHAPES: Record<ShareCardVariant, Record<ShareCardTimeframe, readonly
     '30d': [0.0, 0.09, 0.16, 0.24, 0.34, 0.41, 0.50, 0.59, 0.67, 0.74, 0.80, 0.85, 0.90, 0.94, 0.97, 1.0],
   },
 };
+
+export function getShareCardCurveShape(
+  variant: ShareCardVariant,
+  timeframe: ShareCardTimeframe,
+): readonly number[] {
+  return CURVE_SHAPES[variant][timeframe];
+}
 
 const DELTA_BY_VARIANT: Record<
   ShareCardVariant,
@@ -196,7 +394,7 @@ export function buildShareCardModel(
         { label: 'Streak', value: `${user.streakDays}d` },
         { label: 'Referrals', value: `${user.inviteCount}` },
       ],
-      shareSummary: `My OKN Portfolio is ${formatCurrencyCompact(endVal)} (${deltaLabel} ${timeframe}). Join with code ${user.referralCode}.`,
+      shareSummary: `My OKNexus Portfolio is ${formatCurrencyCompact(endVal)} (${deltaLabel} ${timeframe}). Join with code ${user.referralCode}.`,
     };
   } else if (variant === 'referrals') {
     const endVal = Math.max(0, user.referralUsd);
@@ -226,7 +424,7 @@ export function buildShareCardModel(
         { label: 'BNB Earned', value: '0.238 BNB' },
         { label: 'Commission', value: '12.5%' },
       ],
-      shareSummary: `I've earned ${formatCurrencyCompact(endVal)} in OKN Partner Rewards across ${user.inviteCount} invites. Join with code ${user.referralCode}.`,
+      shareSummary: `I've earned ${formatCurrencyCompact(endVal)} in OKNexus Partner Rewards across ${user.inviteCount} invites. Join with code ${user.referralCode}.`,
     };
   } else {
     // Profile card
@@ -257,7 +455,7 @@ export function buildShareCardModel(
         { label: 'Streak', value: `${user.streakDays}d` },
         { label: 'Portfolio', value: formatCurrencyCompact(user.portfolioUsd) },
       ],
-      shareSummary: `${user.handle} on OKN — ${endPts.toLocaleString('en-US')} OK Points (${user.streakDays}-day streak). Join with code ${user.referralCode}.`,
+      shareSummary: `${user.handle} on OKNexus — ${endPts.toLocaleString('en-US')} OK Points (${user.streakDays}-day streak). Join with code ${user.referralCode}.`,
     };
   }
 
@@ -333,9 +531,33 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
+function loadImageForCanvas(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    if (typeof window === 'undefined' || !src) {
+      resolve(null);
+      return;
+    }
+    const img = new window.Image();
+    img.crossOrigin = 'anonymous';
+    img.decoding = 'async';
+    const timer = window.setTimeout(() => resolve(null), 3500);
+    img.onload = () => {
+      window.clearTimeout(timer);
+      resolve(img);
+    };
+    img.onerror = () => {
+      window.clearTimeout(timer);
+      resolve(null);
+    };
+    img.src = src;
+  });
+}
+
 /**
  * Renders the share card cleanly to a 2x high-DPI PNG Blob via HTML5 Canvas
- * so Copy Image, Native Share, and Download produce crisp shareable assets.
+ * with the OKNexus White Logo embedded in the card header, subtle chart watermark,
+ * and brand footer lockup so Copy Image, Native Share, and Download produce crisp
+ * social-ready assets.
  */
 export async function renderShareCardToBlob(params: {
   user: ShareCardUserInput;
@@ -345,6 +567,11 @@ export async function renderShareCardToBlob(params: {
   const { user, model, showRefCode } = params;
   const width = 780;
   const height = 980;
+
+  const [whiteLogoImg, avatarImg] = await Promise.all([
+    loadImageForCanvas(OKNEXUS_WHITE_LOGO_PATH),
+    user.avatarUrl ? loadImageForCanvas(user.avatarUrl) : Promise.resolve(null),
+  ]);
 
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -378,6 +605,15 @@ export async function renderShareCardToBlob(params: {
   ctx.lineWidth = 2;
   ctx.stroke();
 
+  // Subtle low-opacity white OKNexus watermark in background
+  if (whiteLogoImg) {
+    ctx.save();
+    ctx.globalAlpha = 0.045;
+    const wmSize = 230;
+    ctx.drawImage(whiteLogoImg, innerW + pad - wmSize - 24, pad + 190, wmSize, wmSize);
+    ctx.restore();
+  }
+
   // Avatar circle
   const avatarX = pad + 44;
   const avatarY = pad + 44;
@@ -386,16 +622,21 @@ export async function renderShareCardToBlob(params: {
   ctx.beginPath();
   ctx.arc(avatarX + avatarR, avatarY + avatarR, avatarR, 0, Math.PI * 2);
   ctx.closePath();
+  ctx.clip();
   const avGrad = ctx.createLinearGradient(avatarX, avatarY, avatarX + avatarR * 2, avatarY + avatarR * 2);
   avGrad.addColorStop(0, '#7A12F5');
   avGrad.addColorStop(1, '#09B4FF');
   ctx.fillStyle = avGrad;
   ctx.fill();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 32px Inter, system-ui, -apple-system, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(user.initials.slice(0, 2).toUpperCase(), avatarX + avatarR, avatarY + avatarR + 2);
+  if (avatarImg) {
+    ctx.drawImage(avatarImg, avatarX, avatarY, avatarR * 2, avatarR * 2);
+  } else {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 32px Inter, system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(user.initials.slice(0, 2).toUpperCase(), avatarX + avatarR, avatarY + avatarR + 2);
+  }
   ctx.restore();
 
   // Handle + variant tag
@@ -406,7 +647,7 @@ export async function renderShareCardToBlob(params: {
   ctx.textBaseline = 'top';
   ctx.fillText(user.handle, metaX, avatarY + 4);
 
-  // Subtle variant tag (rectangular matching reference)
+  // Subtle variant tag
   ctx.font = '600 22px Inter, system-ui, -apple-system, sans-serif';
   const badgeTextW = ctx.measureText(model.badgeLabel).width;
   drawRoundedRect(ctx, metaX, avatarY + 50, badgeTextW + 26, 36, 10);
@@ -416,9 +657,21 @@ export async function renderShareCardToBlob(params: {
   ctx.textBaseline = 'middle';
   ctx.fillText(model.badgeLabel, metaX + 13, avatarY + 68);
 
+  // Top-right OKNexus White Logo emblem in dark header
+  if (whiteLogoImg) {
+    ctx.save();
+    ctx.globalAlpha = 0.92;
+    const headerLogoSize = 50;
+    const headerLogoX = pad + innerW - 44 - headerLogoSize;
+    const headerLogoY = avatarY + 20;
+    ctx.drawImage(whiteLogoImg, headerLogoX, headerLogoY, headerLogoSize, headerLogoSize);
+    ctx.restore();
+  }
+
   // Headline value
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '800 72px Inter, system-ui, -apple-system, sans-serif';
+  ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   ctx.fillText(model.headlineValue, avatarX, avatarY + 132);
 
@@ -522,19 +775,30 @@ export async function renderShareCardToBlob(params: {
   ctx.textAlign = 'right';
   ctx.fillText(model.xLabels[2], chartX + chartW, chartY + chartH - 18);
 
-  // Brand footer bar inside outer gradient frame
+  // Brand footer bar inside outer gradient frame — OKNexus White Logo Lockup
   const footerCenterY = innerH + pad + footerHeight / 2;
+  let brandTextX = 44;
+  if (whiteLogoImg) {
+    const footerLogoSize = 54;
+    ctx.drawImage(whiteLogoImg, 42, footerCenterY - footerLogoSize / 2, footerLogoSize, footerLogoSize);
+    brandTextX = 42 + footerLogoSize + 18;
+  }
+
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '900 54px Inter, system-ui, -apple-system, sans-serif';
-  ctx.fillText('$OKN', 44, footerCenterY);
+  ctx.font = '900 44px Inter, system-ui, -apple-system, sans-serif';
+  ctx.fillText('OKNexus', brandTextX, footerCenterY - 12);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.78)';
+  ctx.font = '700 20px Inter, system-ui, -apple-system, sans-serif';
+  ctx.fillText('$OKN ECOSYSTEM', brandTextX + 2, footerCenterY + 24);
 
   ctx.textAlign = 'right';
   if (showRefCode) {
     ctx.fillStyle = 'rgba(255,255,255,0.82)';
-    ctx.font = '500 23px Inter, system-ui, -apple-system, sans-serif';
-    ctx.fillText('Earn bonus with code', width - 44, footerCenterY - 20);
+    ctx.font = '500 22px Inter, system-ui, -apple-system, sans-serif';
+    ctx.fillText('Earn bonus with code', width - 44, footerCenterY - 18);
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '800 32px Inter, system-ui, -apple-system, sans-serif';
     ctx.fillText(user.referralCode, width - 44, footerCenterY + 20);

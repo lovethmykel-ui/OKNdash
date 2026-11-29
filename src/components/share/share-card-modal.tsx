@@ -20,10 +20,12 @@ import { useReferral } from '@/lib/hooks/use-referral';
 import { useStreak } from '@/lib/hooks/use-rewards';
 import { useHydrated } from '@/lib/hooks/use-hydrated';
 import {
+  OKNEXUS_WHITE_LOGO_PATH,
   SHARE_CARD_TIMEFRAMES,
   SHARE_CARD_VARIANTS,
   buildChartSvgPaths,
   buildShareCardModel,
+  buildSocialSharePayload,
   renderShareCardToBlob,
   type ShareCardOverride,
   type ShareCardTimeframe,
@@ -160,19 +162,60 @@ export function ShareCardModal({
     [model.series],
   );
 
-  const referralUrl = `https://t.me/okntest001_bot?start=${userInput.referralCode}`;
-  const xShareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(model.shareSummary)}&url=${encodeURIComponent(referralUrl)}`;
-  const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(referralUrl)}&text=${encodeURIComponent(model.shareSummary)}`;
+  const shareOrigin =
+    hydrated && typeof window !== 'undefined' && window.location?.origin
+      ? window.location.origin
+      : 'https://okn.network';
+
+  const socialPayload = useMemo(
+    () =>
+      buildSocialSharePayload({
+        origin: shareOrigin,
+        user: userInput,
+        model,
+        showRefCode,
+      }),
+    [shareOrigin, userInput, model, showRefCode],
+  );
 
   const downloadBlob = (blob: Blob) => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `okn-${variant}-${timeframe}.png`;
+    link.download = socialPayload.filename;
     document.body.appendChild(link);
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  };
+
+  const writeImageAndTextToClipboard = async (
+    blob: Blob,
+    captionText: string,
+  ): Promise<'both' | 'image' | 'none'> => {
+    if (
+      typeof navigator === 'undefined' ||
+      typeof navigator.clipboard?.write !== 'function' ||
+      typeof window.ClipboardItem === 'undefined'
+    ) {
+      return 'none';
+    }
+    try {
+      await navigator.clipboard.write([
+        new window.ClipboardItem({
+          'image/png': blob,
+          'text/plain': new Blob([captionText], { type: 'text/plain' }),
+        }),
+      ]);
+      return 'both';
+    } catch {
+      try {
+        await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
+        return 'image';
+      } catch {
+        return 'none';
+      }
+    }
   };
 
   const handleSaveImage = async () => {
@@ -192,22 +235,20 @@ export function ShareCardModal({
     setBusyAction('copy');
     try {
       const blob = await renderShareCardToBlob({ user: userInput, model, showRefCode });
-      const canWriteImage =
-        typeof navigator !== 'undefined' &&
-        typeof navigator.clipboard?.write === 'function' &&
-        typeof window.ClipboardItem !== 'undefined';
-
-      if (canWriteImage) {
-        try {
-          await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
-          setCopiedImage(true);
-          toast.success('Card image copied to clipboard');
-          window.setTimeout(() => setCopiedImage(false), 2000);
-          return;
-        } catch {
-          // Browser blocked clipboard image write (e.g. non-secure context); fall back to PNG download
-        }
+      const copiedMode = await writeImageAndTextToClipboard(blob, socialPayload.fullCaption);
+      if (copiedMode === 'both') {
+        setCopiedImage(true);
+        toast.success('Card image & caption copied to clipboard');
+        window.setTimeout(() => setCopiedImage(false), 2000);
+        return;
       }
+      if (copiedMode === 'image') {
+        setCopiedImage(true);
+        toast.success('Card image copied to clipboard');
+        window.setTimeout(() => setCopiedImage(false), 2000);
+        return;
+      }
+
       downloadBlob(blob);
       setCopiedImage(true);
       toast.success('Card PNG downloaded for sharing');
@@ -223,7 +264,7 @@ export function ShareCardModal({
     setBusyAction('share');
     try {
       const blob = await renderShareCardToBlob({ user: userInput, model, showRefCode });
-      const file = new File([blob], `okn-${variant}-${timeframe}.png`, { type: 'image/png' });
+      const file = new File([blob], socialPayload.filename, { type: 'image/png' });
 
       if (
         typeof navigator !== 'undefined' &&
@@ -231,30 +272,40 @@ export function ShareCardModal({
         typeof navigator.canShare === 'function' &&
         navigator.canShare({ files: [file] })
       ) {
-        await navigator.share({
-          title: `OKN ${model.badgeLabel}`,
-          text: model.shareSummary,
-          files: [file],
-        });
-        toast.success('Share card shared');
-        return;
-      }
-
-      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
         try {
           await navigator.share({
-            title: `OKN ${model.badgeLabel}`,
-            text: model.shareSummary,
-            url: referralUrl,
+            title: socialPayload.title,
+            text: socialPayload.fullCaption,
+            files: [file],
           });
+          toast.success('Share card & caption shared');
           return;
-        } catch {
-          // User dismissed or unsupported in iframe — reveal quick share bar
+        } catch (err) {
+          if (err instanceof DOMException && err.name === 'AbortError') {
+            return;
+          }
+          // Fall through if platform rejected file sharing
         }
       }
 
-      // Copy share caption & link as fallback when Web Share API is unavailable in iframe
-      await handleCopyShareLink();
+      // Desktop / iframe fallback: attach PNG image + caption text together
+      const copiedMode = await writeImageAndTextToClipboard(blob, socialPayload.fullCaption);
+      if (copiedMode === 'both') {
+        toast.success('Card image & caption copied — paste into any social post');
+        return;
+      }
+      if (copiedMode === 'image') {
+        toast.success('Card image copied — paste into your social post');
+        return;
+      }
+
+      downloadBlob(blob);
+      try {
+        await navigator.clipboard.writeText(socialPayload.fullCaption);
+        toast.success('Card PNG saved & caption copied for sharing');
+      } catch {
+        toast.success('Card PNG downloaded for sharing');
+      }
     } catch {
       await handleCopyShareLink();
     } finally {
@@ -262,10 +313,24 @@ export function ShareCardModal({
     }
   };
 
+  const handleSocialClick = (platform: 'X' | 'Telegram') => {
+    void (async () => {
+      try {
+        const blob = await renderShareCardToBlob({ user: userInput, model, showRefCode });
+        const copiedMode = await writeImageAndTextToClipboard(blob, socialPayload.fullCaption);
+        if (copiedMode !== 'none') {
+          toast.success(`Opening ${platform} — card preview linked & PNG ready to paste`);
+        }
+      } catch {
+        // Link navigation still proceeds with rich OG card preview
+      }
+    })();
+  };
+
   const handleCopyShareLink = async () => {
     try {
-      await navigator.clipboard.writeText(`${model.shareSummary} ${referralUrl}`);
-      toast.success('Share caption & link copied');
+      await navigator.clipboard.writeText(socialPayload.fullCaption);
+      toast.success('Caption & shareable card link copied');
     } catch {
       toast.info('Share text ready');
     }
@@ -345,33 +410,54 @@ export function ShareCardModal({
               className="w-full rounded-[24px] bg-gradient-to-br from-[#7A12F5] via-[#5B3DF5] to-[#2563EB] p-[4px] shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
             >
               {/* Inner Dark Surface */}
-              <div className="rounded-[20px] bg-[#090B12] px-5 pt-5 pb-4 border border-white/[0.06]">
-                {/* User Identity Row */}
-                <div className="flex items-center gap-3">
-                  <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#7A12F5] to-[#09B4FF] text-sm font-extrabold text-white ring-1 ring-white/15">
-                    {userInput.avatarUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={userInput.avatarUrl}
-                        alt={userInput.displayName}
-                        className="size-full object-cover"
-                      />
-                    ) : (
-                      <span>{userInput.initials}</span>
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="truncate text-[16px] font-bold tracking-tight text-white leading-snug">
-                      {userInput.handle}
+              <div className="relative overflow-hidden rounded-[20px] bg-[#090B12] px-5 pt-5 pb-4 border border-white/[0.06]">
+                {/* Subtle White OKNexus Background Watermark */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={OKNEXUS_WHITE_LOGO_PATH}
+                  alt=""
+                  aria-hidden="true"
+                  referrerPolicy="no-referrer"
+                  className="pointer-events-none select-none absolute right-2 top-24 size-28 object-contain opacity-[0.045]"
+                />
+
+                {/* User Identity Row + Top-Right OKNexus White Logo */}
+                <div className="relative z-10 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#7A12F5] to-[#09B4FF] text-sm font-extrabold text-white ring-1 ring-white/15">
+                      {userInput.avatarUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={userInput.avatarUrl}
+                          alt={userInput.displayName}
+                          referrerPolicy="no-referrer"
+                          className="size-full object-cover"
+                        />
+                      ) : (
+                        <span>{userInput.initials}</span>
+                      )}
                     </div>
-                    <span className="mt-0.5 inline-block rounded-[6px] bg-[#7A12F5]/22 px-2 py-0.5 text-[11px] font-semibold text-[#C4A6FF]">
-                      {model.badgeLabel}
-                    </span>
+                    <div className="min-w-0">
+                      <div className="truncate text-[16px] font-bold tracking-tight text-white leading-snug">
+                        {userInput.handle}
+                      </div>
+                      <span className="mt-0.5 inline-block rounded-[6px] bg-[#7A12F5]/22 px-2 py-0.5 text-[11px] font-semibold text-[#C4A6FF]">
+                        {model.badgeLabel}
+                      </span>
+                    </div>
                   </div>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={OKNEXUS_WHITE_LOGO_PATH}
+                    alt="OKNexus"
+                    data-testid="share-card-header-logo"
+                    referrerPolicy="no-referrer"
+                    className="size-6 shrink-0 object-contain opacity-90"
+                  />
                 </div>
 
                 {/* Primary Figure + Delta */}
-                <div className="mt-4">
+                <div className="relative z-10 mt-4">
                   <div
                     data-testid="share-card-headline"
                     className="text-[32px] sm:text-[34px] font-extrabold tracking-tight text-white leading-none tabular-nums"
@@ -387,7 +473,7 @@ export function ShareCardModal({
                 </div>
 
                 {/* Quiet 3-Metric Telemetry Row */}
-                <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/[0.07] pt-3">
+                <div className="relative z-10 mt-4 grid grid-cols-3 gap-2 border-t border-white/[0.07] pt-3">
                   {model.subMetrics.map((item) => (
                     <div key={item.label} className="min-w-0">
                       <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-white/40 truncate">
@@ -401,7 +487,7 @@ export function ShareCardModal({
                 </div>
 
                 {/* Minimal Performance Chart */}
-                <div className="mt-4">
+                <div className="relative z-10 mt-4">
                   <div className="relative h-[138px] w-full">
                     <svg
                       viewBox="0 0 280 132"
@@ -460,10 +546,25 @@ export function ShareCardModal({
                 </div>
               </div>
 
-              {/* Integrated Brand Footer Bar inside Gradient Frame */}
-              <div className="flex items-center justify-between px-4 py-3.5 text-white">
-                <div className="text-[24px] font-black tracking-tight leading-none select-none">
-                  $OKN
+              {/* Integrated Brand Footer Bar inside Gradient Frame — OKNexus White Logo Lockup */}
+              <div className="flex items-center justify-between px-4 py-3 text-white">
+                <div className="flex items-center gap-2.5 select-none">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={OKNEXUS_WHITE_LOGO_PATH}
+                    alt="OKNexus"
+                    data-testid="share-card-footer-logo"
+                    referrerPolicy="no-referrer"
+                    className="size-7 shrink-0 object-contain"
+                  />
+                  <div className="leading-none">
+                    <div className="text-[19px] font-black tracking-tight text-white">
+                      OKNexus
+                    </div>
+                    <div className="mt-0.5 text-[9px] font-bold tracking-[0.14em] text-white/80 uppercase">
+                      $OKN ECOSYSTEM
+                    </div>
+                  </div>
                 </div>
                 {showRefCode ? (
                   <div className="text-right leading-tight">
@@ -547,20 +648,24 @@ export function ShareCardModal({
               </button>
             </div>
 
-            {/* Direct Social Media Share Strip (Post on X, Telegram, Copy Link) */}
+            {/* Direct Social Media Share Strip (Post on X, Telegram, Copy Link — includes OG Card Image + Text) */}
             <div className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.05] p-2">
               <a
-                href={xShareUrl}
+                href={socialPayload.xShareUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
+                data-testid="share-post-x-link"
+                onClick={() => handleSocialClick('X')}
                 className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/16 transition-colors whitespace-nowrap"
               >
                 <span>Post on X</span>
               </a>
               <a
-                href={tgShareUrl}
+                href={socialPayload.telegramShareUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
+                data-testid="share-telegram-link"
+                onClick={() => handleSocialClick('Telegram')}
                 className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#229ED9]/25 px-3 text-xs font-bold text-[#7AD5FF] hover:bg-[#229ED9]/35 transition-colors whitespace-nowrap"
               >
                 <Send className="size-3.5" />
@@ -568,6 +673,7 @@ export function ShareCardModal({
               </a>
               <button
                 type="button"
+                data-testid="share-copy-link-btn"
                 onClick={() => void handleCopyShareLink()}
                 className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/16 transition-colors cursor-pointer whitespace-nowrap"
               >
@@ -581,6 +687,8 @@ export function ShareCardModal({
           <div className="mx-auto flex w-full max-w-[340px] items-start justify-center gap-8 pt-2">
             <button
               type="button"
+              data-testid="share-native-btn"
+              aria-label="Share card image and text"
               onClick={() => void handleNativeShare()}
               disabled={busyAction !== null}
               className="group flex flex-col items-center gap-2 cursor-pointer disabled:opacity-50"
@@ -593,6 +701,7 @@ export function ShareCardModal({
 
             <button
               type="button"
+              data-testid="share-copy-image-btn"
               onClick={() => void handleCopyImage()}
               disabled={busyAction !== null}
               className="group flex flex-col items-center gap-2 cursor-pointer disabled:opacity-50"
@@ -611,6 +720,7 @@ export function ShareCardModal({
 
             <button
               type="button"
+              data-testid="share-save-image-btn"
               onClick={() => void handleSaveImage()}
               disabled={busyAction !== null}
               className="group flex flex-col items-center gap-2 cursor-pointer disabled:opacity-50"
