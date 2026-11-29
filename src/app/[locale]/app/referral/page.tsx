@@ -269,77 +269,74 @@ const DEFAULT_INVITED_FRIENDS: InvitedFriendRow[] = [
         </div>
       )}
 
-      {/* 1. Hero + Quick Referral Link Card (Unified & Streamlined) */}
-      <section className="relative overflow-hidden rounded-[26px] sm:rounded-[28px] bg-gradient-to-br from-[#7A12F5] via-[#6D0ED8] to-[#4A05A3] p-5 sm:p-7 text-white shadow-xl">
+      {/* 1. Hero + Quick Referral Link Card (Sticks flush from top bar on mobile like Home) */}
+      <div className="relative overflow-hidden -mx-3.5 sm:-mx-5 -mt-5 md:mx-0 md:mt-0 rounded-none rounded-b-[28px] md:rounded-[28px] bg-gradient-to-br from-[#7A12F5] via-[#6D0ED8] to-[#4A05A3] p-4 pt-4 sm:p-6 text-white shadow-xl">
         <OknWatermark variant="hero" size="md" />
-        <div className="relative z-10 space-y-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/15 px-3 py-1 text-[10.5px] font-extrabold tracking-widest text-white uppercase backdrop-blur-sm">
+        <div className="relative z-10 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/18 px-2.5 py-0.5 text-[10.5px] font-extrabold text-white backdrop-blur-sm">
                 <Award className="size-3" />
-                <span>Partner Program · Tier 2</span>
+                <span>Partner · Tier 2</span>
               </span>
-              <h1 className="mt-2.5 text-2xl font-black tracking-tight text-white sm:text-3xl">
+              <h1 className="mt-1.5 text-xl font-black tracking-tight text-white sm:text-2xl">
                 Invite &amp; Earn 12.5% BNB
               </h1>
-              <p className="mt-1 text-xs sm:text-sm text-purple-100/90 max-w-xl">
-                Share your referral link to earn instant BNB/USDT payouts plus up to 10% of your network&apos;s OK Points.
-              </p>
             </div>
 
-            <div className="rounded-2xl border border-white/20 bg-white/15 px-3.5 py-2 backdrop-blur-md text-right">
+            <div className="rounded-xl border border-white/20 bg-white/15 px-3 py-1.5 backdrop-blur-md text-right shrink-0">
               <div className="text-[10px] font-bold uppercase tracking-wider text-purple-100/85">
                 Partner Code
               </div>
-              <div className="font-mono text-sm sm:text-base font-black text-white">
+              <div className="font-mono text-xs sm:text-sm font-black text-white">
                 {referralCode}
               </div>
             </div>
           </div>
 
           {/* 3-Column Highlight Strip */}
-          <div className="grid grid-cols-3 gap-2 sm:gap-3.5">
-            <div className="rounded-2xl border border-white/20 bg-white/12 px-3 py-2.5 backdrop-blur-md">
-              <div className="num text-base sm:text-xl font-black text-white leading-tight">
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-xl border border-white/15 bg-black/20 px-2.5 py-2 backdrop-blur-md">
+              <div className="num text-sm sm:text-lg font-black text-white leading-tight">
                 10–15%
               </div>
-              <div className="text-[10px] sm:text-xs font-semibold text-purple-100/90 mt-0.5">
-                Cash Commission
+              <div className="text-[10px] font-semibold text-purple-100/85 mt-0.5">
+                Cash Rate
               </div>
             </div>
-            <div className="rounded-2xl border border-white/20 bg-white/12 px-3 py-2.5 backdrop-blur-md">
-              <div className="num text-base sm:text-xl font-black text-white leading-tight">
+            <div className="rounded-xl border border-white/15 bg-black/20 px-2.5 py-2 backdrop-blur-md">
+              <div className="num text-sm sm:text-lg font-black text-white leading-tight">
                 $200,000
               </div>
-              <div className="text-[10px] sm:text-xs font-semibold text-purple-100/90 mt-0.5">
+              <div className="text-[10px] font-semibold text-purple-100/85 mt-0.5">
                 Partner Pool
               </div>
             </div>
-            <div className="rounded-2xl border border-white/20 bg-white/12 px-3 py-2.5 backdrop-blur-md">
-              <div className="num text-base sm:text-xl font-black text-white leading-tight">
+            <div className="rounded-xl border border-white/15 bg-black/20 px-2.5 py-2 backdrop-blur-md">
+              <div className="num text-sm sm:text-lg font-black text-white leading-tight">
                 1.5x Pts
               </div>
-              <div className="text-[10px] sm:text-xs font-semibold text-purple-100/90 mt-0.5">
-                Tier Multiplier
+              <div className="text-[10px] font-semibold text-purple-100/85 mt-0.5">
+                Multiplier
               </div>
             </div>
           </div>
 
           {/* Integrated Referral Link & Share Bar */}
-          <div className="rounded-2xl border border-white/20 bg-black/25 p-2 sm:p-2.5 backdrop-blur-md flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div className="rounded-2xl border border-white/15 bg-black/25 p-2 backdrop-blur-md flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <input
               id="ref-link-input"
               type="text"
               readOnly
               value={link}
               aria-label="Your unique referral link"
-              className="min-w-0 flex-1 rounded-xl bg-white/10 px-3.5 py-2.5 font-mono text-xs sm:text-sm font-bold text-white outline-none select-all border border-white/10 focus:border-white/40"
+              className="min-w-0 flex-1 rounded-xl bg-white/10 px-3 py-2 font-mono text-xs font-bold text-white outline-none select-all border border-white/10 focus:border-white/40"
             />
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => void copy()}
-                className="flex h-10 flex-1 sm:flex-initial sm:px-5 items-center justify-center gap-2 rounded-xl bg-white text-[#5B0AC2] font-extrabold text-xs sm:text-sm shadow-md hover:bg-purple-50 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+                className="flex h-9 flex-1 sm:flex-initial sm:px-4 items-center justify-center gap-1.5 rounded-xl bg-white text-[#5B0AC2] font-extrabold text-xs shadow-sm hover:bg-purple-50 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
               >
                 {!hydrated ? (
                   <span className="inline-flex items-center gap-1.5">
@@ -357,8 +354,8 @@ const DEFAULT_INVITED_FRIENDS: InvitedFriendRow[] = [
                         transition={{ duration: 0.2 }}
                         className="inline-flex items-center gap-1.5 text-[#10B981]"
                       >
-                        <Check className="size-4 stroke-[2.8]" />
-                        <span>✔️ Copied</span>
+                        <Check className="size-3.5 stroke-[2.8]" />
+                        <span>Copied</span>
                       </motion.span>
                     ) : (
                       <motion.span
@@ -381,9 +378,9 @@ const DEFAULT_INVITED_FRIENDS: InvitedFriendRow[] = [
                 onClick={() => openShareCard('referrals', 'button')}
                 aria-label="Generate referral share card"
                 data-testid="referral-share-card-btn"
-                className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 active:scale-95 transition-all cursor-pointer"
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 active:scale-95 transition-all cursor-pointer"
               >
-                <Share2 className="size-4" />
+                <Share2 className="size-3.5" />
               </button>
 
               <a
@@ -391,9 +388,9 @@ const DEFAULT_INVITED_FRIENDS: InvitedFriendRow[] = [
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Share on X"
-                className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 active:scale-95 transition-all cursor-pointer"
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 active:scale-95 transition-all cursor-pointer"
               >
-                <svg className="size-4 fill-current" viewBox="0 0 24 24">
+                <svg className="size-3.5 fill-current" viewBox="0 0 24 24">
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                 </svg>
               </a>
@@ -403,44 +400,62 @@ const DEFAULT_INVITED_FRIENDS: InvitedFriendRow[] = [
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Share on Telegram"
-                className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-[#38BDF8] hover:bg-white/20 active:scale-95 transition-all cursor-pointer"
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-[#38BDF8] hover:bg-white/20 active:scale-95 transition-all cursor-pointer"
               >
-                <svg className="size-4.5 fill-current" viewBox="0 0 24 24">
+                <svg className="size-4 fill-current" viewBox="0 0 24 24">
                   <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.52 2.77-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
                 </svg>
               </a>
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* 1B. OKNexus Top Ambassador Program CTA Strip */}
-      <section className="rounded-[24px] border border-[#7A12F5]/30 bg-[var(--s1)] p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5 min-w-0">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#7A12F5]/15 text-[#7A12F5] dark:text-[#C4B5FD]">
-            {isAmbassadorApproved ? (
-              <AmbassadorVerifiedBadge size="md" />
-            ) : (
-              <Sparkles className="size-5" />
-            )}
+      {/* 1B. OKNexus Top Ambassador Program CTA Strip (Light & Dark Mode Adaptive) */}
+      <section
+        aria-label="OKNexus Top Ambassador Program"
+        className="rounded-[24px] border border-[var(--line)] bg-[var(--s1)] p-4 sm:px-5 sm:py-4 text-[var(--tx)] shadow-sm flex items-center justify-between gap-3"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center -space-x-2 shrink-0">
+            <div className="size-9 overflow-hidden rounded-full border-2 border-[var(--s1)] bg-[var(--s2)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/ambassador-kit/avatars/solace.jpg"
+                alt=""
+                referrerPolicy="no-referrer"
+                className="size-full object-cover"
+              />
+            </div>
+            <div className="size-9 overflow-hidden rounded-full border-2 border-[var(--s1)] bg-[var(--s2)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/ambassador-kit/avatars/kaito.jpg"
+                alt=""
+                referrerPolicy="no-referrer"
+                className="size-full object-cover"
+              />
+            </div>
           </div>
+
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-sm sm:text-base font-extrabold text-[var(--tx)]">
-                OKNexus Top Ambassador Program
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h2 className="text-xs sm:text-sm font-extrabold tracking-tight text-[var(--tx)] truncate">
+                Top Ambassador Program
               </h2>
               {isAmbassadorApproved ? (
-                <span className="text-xs font-extrabold text-[#7A12F5] dark:text-[#C4B5FD]">
-                  · Verified ({ambassador.performance.commissionRatePct}% Cash)
+                <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#7A12F5]">
+                  <AmbassadorVerifiedBadge size="xs" />
+                  <span>{ambassador.performance.commissionRatePct}% Cash</span>
                 </span>
               ) : isAmbassadorPending ? (
-                <span className="text-xs font-extrabold text-[#F59E0B]">· Pending Review</span>
+                <span className="text-[11px] font-extrabold text-[#F59E0B]">· Pending</span>
               ) : (
-                <span className="text-xs font-bold text-[#2FBD8E]">· Up to 20% Cash + $OKN</span>
+                <span className="text-[11px] font-extrabold text-[#10B981]">· Up to 20% Cash + $OKN</span>
               )}
             </div>
-            <p className="mt-0.5 text-xs text-[var(--mut)] leading-relaxed">
-              Creator or community leader? Unlock up to 20% cash commissions, weekly stablecoin withdrawals, performance-based $OKN allocations, and a purple verified badge.
+            <p className="text-[11px] text-[var(--mut)] truncate">
+              Weekly stablecoin payouts, $OKN allocations &amp; verified status
             </p>
           </div>
         </div>
@@ -450,9 +465,9 @@ const DEFAULT_INVITED_FRIENDS: InvitedFriendRow[] = [
             <Link
               href="/app/ambassador-lounge"
               data-testid="referral-open-lounge-btn"
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#7A12F5] px-4 text-xs font-extrabold text-white shadow-sm hover:bg-[#8C38F7] transition-colors whitespace-nowrap"
+              className="inline-flex h-9 items-center justify-center gap-1 rounded-full bg-gradient-to-r from-[#7A12F5] to-[#8C38F7] px-3.5 text-xs font-extrabold text-white shadow-sm hover:brightness-110 transition-all whitespace-nowrap"
             >
-              <span>Ambassador Lounge</span>
+              <span>Lounge</span>
               <ArrowRight className="size-3.5" />
             </Link>
           ) : isAmbassadorPending ? (
@@ -460,17 +475,17 @@ const DEFAULT_INVITED_FRIENDS: InvitedFriendRow[] = [
               type="button"
               onClick={() => openAmbassadorModal('apply')}
               data-testid="referral-pending-ambassador-btn"
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/12 px-4 text-xs font-extrabold text-[#D97706] dark:text-[#FDE68A] hover:bg-[#F59E0B]/20 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex h-9 items-center justify-center gap-1 rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-3.5 text-xs font-extrabold text-[#F59E0B] cursor-pointer whitespace-nowrap"
             >
               <Clock className="size-3.5" />
-              <span>Application Pending</span>
+              <span>Pending</span>
             </button>
           ) : (
             <button
               type="button"
               onClick={() => openAmbassadorModal('apply')}
               data-testid="referral-become-ambassador-btn"
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#7A12F5] px-4 text-xs font-extrabold text-white shadow-sm hover:bg-[#8C38F7] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+              className="inline-flex h-9 items-center justify-center gap-1 rounded-full bg-gradient-to-r from-[#7A12F5] to-[#8C38F7] px-3.5 text-xs font-extrabold text-white shadow-sm hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
             >
               <span>Become an Ambassador</span>
               <ArrowRight className="size-3.5" />

@@ -128,7 +128,16 @@ function hydrateOnce() {
           ? parsed.applications
           : INITIAL_STATE.applications,
         leaderboard: Array.isArray(parsed.leaderboard)
-          ? parsed.leaderboard
+          ? parsed.leaderboard.map((row) => {
+              const seedMatch = SEED_AMBASSADOR_LEADERBOARD.find((s) => s.id === row.id);
+              return {
+                ...row,
+                avatarSrc:
+                  row.avatarSrc ||
+                  seedMatch?.avatarSrc ||
+                  (row.isCurrentUser ? '/ambassador-kit/avatars/user.jpg' : undefined),
+              };
+            })
           : INITIAL_STATE.leaderboard,
         followedIds: Array.isArray(parsed.followedIds)
           ? parsed.followedIds
@@ -282,6 +291,7 @@ export function approveAmbassadorApplication(
     handle: target.handle,
     initials,
     avatarBg: 'linear-gradient(135deg, #7A12F5 0%, #9333EA 50%, #3B82F6 100%)',
+    avatarSrc: isMine ? '/ambassador-kit/avatars/user.jpg' : '/ambassador-kit/avatars/elena.jpg',
     tier: offer.tier,
     commissionRatePct: clampedRate,
     verifiedBuyers: isMine ? DEFAULT_PERFORMANCE.verifiedBuyers : 41,

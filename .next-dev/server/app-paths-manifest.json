@@ -2,8 +2,6 @@
   "/api/auth/session/route": "app/api/auth/session/route.js",
   "/[locale]/login/page": "app/[locale]/login/page.js",
   "/[locale]/app/portfolio/page": "app/[locale]/app/portfolio/page.js",
-  "/[locale]/app/referral/page": "app/[locale]/app/referral/page.js",
   "/[locale]/app/leaderboard/page": "app/[locale]/app/leaderboard/page.js",
-  "/[locale]/app/settings/page": "app/[locale]/app/settings/page.js",
   "/[locale]/app/ambassador-lounge/page": "app/[locale]/app/ambassador-lounge/page.js"
 }

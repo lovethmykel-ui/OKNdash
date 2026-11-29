@@ -50,6 +50,7 @@ export interface AmbassadorLeaderboardEntry {
   handle: string;
   initials: string;
   avatarBg: string;
+  avatarSrc?: string;
   tier: AmbassadorTier;
   commissionRatePct: number;
   verifiedBuyers: number;
@@ -238,6 +239,7 @@ export const SEED_AMBASSADOR_LEADERBOARD: readonly AmbassadorLeaderboardEntry[] 
     handle: '@solace_alpha',
     initials: 'SO',
     avatarBg: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
+    avatarSrc: '/ambassador-kit/avatars/solace.jpg',
     tier: 'founding',
     commissionRatePct: 20,
     verifiedBuyers: 412,
@@ -253,6 +255,7 @@ export const SEED_AMBASSADOR_LEADERBOARD: readonly AmbassadorLeaderboardEntry[] 
     handle: '@kaito_signals',
     initials: 'KA',
     avatarBg: 'linear-gradient(135deg, #7A12F5 0%, #4F46E5 100%)',
+    avatarSrc: '/ambassador-kit/avatars/kaito.jpg',
     tier: 'founding',
     commissionRatePct: 20,
     verifiedBuyers: 268,
@@ -268,6 +271,7 @@ export const SEED_AMBASSADOR_LEADERBOARD: readonly AmbassadorLeaderboardEntry[] 
     handle: '@k4rl_defi',
     initials: 'K4',
     avatarBg: 'linear-gradient(135deg, #0EA5E9 0%, #2563EB 100%)',
+    avatarSrc: '/ambassador-kit/avatars/marcus.jpg',
     tier: 'founding',
     commissionRatePct: 19,
     verifiedBuyers: 234,
@@ -283,6 +287,7 @@ export const SEED_AMBASSADOR_LEADERBOARD: readonly AmbassadorLeaderboardEntry[] 
     handle: '@manamoon_hq',
     initials: 'MM',
     avatarBg: 'linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%)',
+    avatarSrc: '/ambassador-kit/avatars/user.jpg',
     tier: 'apex',
     commissionRatePct: 18,
     verifiedBuyers: 141,
@@ -298,6 +303,7 @@ export const SEED_AMBASSADOR_LEADERBOARD: readonly AmbassadorLeaderboardEntry[] 
     handle: '@nightowl_calls',
     initials: 'NO',
     avatarBg: 'linear-gradient(135deg, #10B981 0%, #0D9488 100%)',
+    avatarSrc: '/ambassador-kit/avatars/nightowl.jpg',
     tier: 'apex',
     commissionRatePct: 18,
     verifiedBuyers: 118,
@@ -313,6 +319,7 @@ export const SEED_AMBASSADOR_LEADERBOARD: readonly AmbassadorLeaderboardEntry[] 
     handle: '@elena_onchain',
     initials: 'EV',
     avatarBg: 'linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%)',
+    avatarSrc: '/ambassador-kit/avatars/elena.jpg',
     tier: 'apex',
     commissionRatePct: 17,
     verifiedBuyers: 96,
@@ -328,6 +335,7 @@ export const SEED_AMBASSADOR_LEADERBOARD: readonly AmbassadorLeaderboardEntry[] 
     handle: '@sora_research',
     initials: 'SC',
     avatarBg: 'linear-gradient(135deg, #F97316 0%, #EF4444 100%)',
+    avatarSrc: '/ambassador-kit/avatars/kaito.jpg',
     tier: 'apex',
     commissionRatePct: 16,
     verifiedBuyers: 84,
@@ -343,6 +351,7 @@ export const SEED_AMBASSADOR_LEADERBOARD: readonly AmbassadorLeaderboardEntry[] 
     handle: '@msterling_web3',
     initials: 'MS',
     avatarBg: 'linear-gradient(135deg, #14B8A6 0%, #0284C7 100%)',
+    avatarSrc: '/ambassador-kit/avatars/marcus.jpg',
     tier: 'elite',
     commissionRatePct: 15,
     verifiedBuyers: 63,
@@ -358,6 +367,7 @@ export const SEED_AMBASSADOR_LEADERBOARD: readonly AmbassadorLeaderboardEntry[] 
     handle: '@ariachen_crypto',
     initials: 'AC',
     avatarBg: 'linear-gradient(135deg, #A855F7 0%, #EC4899 100%)',
+    avatarSrc: '/ambassador-kit/avatars/solace.jpg',
     tier: 'elite',
     commissionRatePct: 15,
     verifiedBuyers: 58,
@@ -373,6 +383,7 @@ export const SEED_AMBASSADOR_LEADERBOARD: readonly AmbassadorLeaderboardEntry[] 
     handle: '@tariq_bnb',
     initials: 'TA',
     avatarBg: 'linear-gradient(135deg, #3B82F6 0%, #6366F1 100%)',
+    avatarSrc: '/ambassador-kit/avatars/nightowl.jpg',
     tier: 'elite',
     commissionRatePct: 14,
     verifiedBuyers: 47,

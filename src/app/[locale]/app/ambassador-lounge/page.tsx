@@ -3,25 +3,10 @@
 /**
  * /app/ambassador-lounge — Dedicated OKNexus Top Ambassador Lounge.
  *
- * Dynamically added to the navigation menu upon Admin Approval.
- * Embodies the Fundamental Rule:
- *   Every ambassador sees what they generated, earned, pending verification,
- *   available to withdraw, $OKN allocated & vested, and exact remaining volume
- *   to unlock their next reward — paired with Recharts analytics, weekly
- *   stablecoin withdrawal controls, and official downloadable marketing creatives.
+ * Designed with the Home mobile hero card pattern (sticks flush from top bar on mobile,
+ * zero dead space, nested frosted-glass profit card) and full Light + Dark Mode support.
  */
 import { useMemo, useState } from 'react';
-import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
 import {
   ArrowDownToLine,
   ArrowRight,
@@ -30,12 +15,9 @@ import {
   Copy,
   Download,
   Film,
-  Image as ImageIcon,
   Lock,
   Share2,
-  ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
   Trophy,
   Wallet,
 } from 'lucide-react';
@@ -43,6 +25,7 @@ import { toast } from 'sonner';
 import { Link } from '@/i18n/navigation';
 import { useMe } from '@/lib/hooks/use-me';
 import { useHydrated } from '@/lib/hooks/use-hydrated';
+import { OknWatermark } from '@/components/ui/okn-watermark';
 import { openShareCard } from '@/components/share/share-card-modal';
 import { AmbassadorVerifiedBadge } from '@/components/ambassador/verified-badge';
 import {
@@ -88,19 +71,19 @@ const EARNINGS_SERIES: Record<
 };
 
 const CHANNEL_ATTRIBUTION = [
-  { channel: 'X', sales: 48200, buyers: 27 },
-  { channel: 'Telegram', sales: 36900, buyers: 21 },
-  { channel: 'YouTube', sales: 21400, buyers: 11 },
-  { channel: 'Discord', sales: 11800, buyers: 6 },
-  { channel: 'WhatsApp', sales: 6300, buyers: 3 },
+  { channel: 'X (Twitter)', code: '𝕏', color: '#7A12F5', sales: 48200, buyers: 27, sharePct: 39 },
+  { channel: 'Telegram', code: 'TG', color: '#0EA5E9', sales: 36900, buyers: 21, sharePct: 30 },
+  { channel: 'YouTube', code: 'YT', color: '#EF4444', sales: 21400, buyers: 11, sharePct: 17 },
+  { channel: 'Discord', code: 'DC', color: '#6366F1', sales: 11800, buyers: 6, sharePct: 9 },
+  { channel: 'WhatsApp', code: 'WA', color: '#22C55E', sales: 6300, buyers: 3, sharePct: 5 },
 ];
 
 const MEDIA_TABS: { key: CreativeCategory; label: string }[] = [
-  { key: 'all', label: 'All Creatives' },
+  { key: 'all', label: 'All' },
   { key: 'flyers', label: 'Flyers' },
-  { key: 'videos', label: 'Short-Form Videos' },
-  { key: 'banners', label: 'Ad Banners' },
-  { key: 'brand', label: 'Brand Logos' },
+  { key: 'videos', label: 'Videos' },
+  { key: 'banners', label: 'Banners' },
+  { key: 'brand', label: 'Logos' },
 ];
 
 export default function AmbassadorLoungePage() {
@@ -109,6 +92,7 @@ export default function AmbassadorLoungePage() {
   const ambassador = useAmbassadorState();
 
   const [chartWindow, setChartWindow] = useState<'7d' | '30d' | '90d'>('7d');
+  const [activePointIdx, setActivePointIdx] = useState<number | null>(null);
   const [mediaFilter, setMediaFilter] = useState<CreativeCategory>('all');
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedCaptionId, setCopiedCaptionId] = useState<string | null>(null);
@@ -128,7 +112,7 @@ export default function AmbassadorLoungePage() {
   const displayName =
     [user?.firstName, user?.lastName].filter(Boolean).join(' ') ||
     user?.username ||
-    'Alex Morgan';
+    'Dan Evans';
   const handle = user?.username ? `@${user.username}` : '@okndev';
   const referralLink = `https://oknexus.io/join?amb=${user?.username ?? 'okndev'}`;
 
@@ -164,6 +148,16 @@ export default function AmbassadorLoungePage() {
     [mediaFilter],
   );
 
+  const activeSeries = EARNINGS_SERIES[chartWindow];
+  const maxSeriesVolume = useMemo(
+    () => Math.max(...activeSeries.map((d) => d.volume), 1),
+    [activeSeries],
+  );
+  const selectedPoint =
+    activePointIdx !== null && activeSeries[activePointIdx]
+      ? activeSeries[activePointIdx]
+      : activeSeries[activeSeries.length - 1];
+
   const copyReferralLink = async () => {
     try {
       await navigator.clipboard.writeText(referralLink);
@@ -187,6 +181,27 @@ export default function AmbassadorLoungePage() {
     window.setTimeout(() => setCopiedCaptionId(null), 1800);
   };
 
+  const handleShareAmbassadorCard = () => {
+    openShareCard('referrals', 'button', {
+      badgeLabel: tierMeta.label,
+      headlineValue: formatUsd(perf.totalCashEarnedUsd),
+      deltaLabel: `${perf.commissionRatePct}% Cash · ${formatCompactOkn(perf.oknAllocated)}`,
+      subMetrics: [
+        {
+          label: 'Sales Volume',
+          value: formatUsd(perf.totalSalesGeneratedUsd, { compact: true }),
+        },
+        { label: 'Buyers', value: `${perf.verifiedBuyers} verified`, tone: 'emerald' },
+        {
+          label: '$OKN Vested',
+          value: formatCompactOkn(vesting.unlockedOkn),
+          tone: 'purple',
+        },
+      ],
+      shareSummary: `Verified ${tierMeta.label} at @OKNexus (${handle}) — ${formatUsd(perf.totalCashEarnedUsd)} earned + ${formatCompactOkn(perf.oknAllocated)} allocated!`,
+    });
+  };
+
   const handleWithdrawSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setWithdrawError(null);
@@ -208,226 +223,257 @@ export default function AmbassadorLoungePage() {
   // Gated view if user navigates directly before admin approval
   if (hydrated && !isApproved) {
     return (
-      <div className="mx-auto max-w-2xl py-10">
-        <section className="rounded-[26px] border border-[var(--line)] bg-[var(--s1)] p-6 sm:p-8 text-center space-y-5">
-          <div className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-[#7A12F5]/30 bg-[#7A12F5]/12 text-[#7A12F5] dark:text-[#C4B5FD]">
-            {isPending ? <Clock className="size-7" /> : <Lock className="size-7" />}
+      <div className="space-y-4">
+        <div className="relative overflow-hidden -mx-3.5 sm:-mx-5 -mt-5 md:mx-0 md:mt-0 rounded-none rounded-b-[28px] md:rounded-[28px] bg-gradient-to-br from-[#7A12F5] via-[#660CD9] to-[#4A00A8] p-5 pt-5 md:p-7 text-white shadow-xl">
+          <OknWatermark variant="hero" size="lg" />
+          <div className="relative z-10 flex flex-col items-center text-center space-y-3 py-2">
+            <div className="flex size-12 items-center justify-center rounded-2xl border border-white/20 bg-white/15 text-white">
+              {isPending ? <Clock className="size-6" /> : <Lock className="size-6" />}
+            </div>
+            <div className="space-y-1 max-w-md">
+              <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+                {isPending
+                  ? 'Ambassador Lounge Unlocks Upon Approval'
+                  : 'Exclusive to Approved Top Ambassadors'}
+              </h1>
+              <p className="text-xs text-[#E4D3FF] leading-relaxed">
+                {isPending
+                  ? 'Your application is pending admin review. Once approved, you receive the Purple Verification Checkmark and full access to payouts and creatives.'
+                  : 'Apply to earn up to 20% cash commissions, weekly stablecoin withdrawals, and performance-based $OKN token allocations.'}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => openAmbassadorModal(isPending ? 'admin' : 'apply')}
+                data-testid="lounge-locked-apply-btn"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-xs font-extrabold text-[#4A00A8] shadow-md hover:bg-purple-50 transition-all cursor-pointer"
+              >
+                <span>{isPending ? 'Review in Program Admin' : 'Become an Ambassador'}</span>
+                <ArrowRight className="size-3.5" />
+              </button>
+              <Link
+                href="/app/leaderboard"
+                className="inline-flex h-10 items-center rounded-full border border-white/25 bg-white/12 px-4 text-xs font-extrabold text-white hover:bg-white/20 transition-colors"
+              >
+                View Leaderboard
+              </Link>
+            </div>
           </div>
-          <div className="space-y-2">
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--tx)]">
-              {isPending ? 'Ambassador Lounge Unlocks Upon Approval' : 'Exclusive to Approved Top Ambassadors'}
-            </h1>
-            <p className="mx-auto max-w-md text-xs sm:text-sm leading-relaxed text-[var(--mut)]">
-              {isPending
-                ? 'Your application is currently pending admin review. Once approved, you receive the Purple Verification Checkmark and full access to analytics, weekly payouts, and official marketing creatives.'
-                : 'Apply to the OKNexus Top Ambassador Program to earn up to 20% cash commissions, performance-based $OKN token allocations, and unlock your dedicated Ambassador Lounge.'}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <button
-              type="button"
-              onClick={() => openAmbassadorModal(isPending ? 'admin' : 'apply')}
-              className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#7A12F5] px-5 text-xs sm:text-sm font-extrabold text-white shadow-sm hover:bg-[#8C38F7] transition-colors cursor-pointer"
-            >
-              <span>{isPending ? 'Review in Program Admin' : 'Become an Ambassador'}</span>
-              <ArrowRight className="size-4" />
-            </button>
-            <Link
-              href="/app/leaderboard"
-              className="inline-flex h-11 items-center rounded-xl border border-[var(--line)] bg-[var(--s2)] px-4 text-xs sm:text-sm font-bold text-[var(--tx)] hover:bg-[var(--line)]/50 transition-colors"
-            >
-              View Ambassador Leaderboard
-            </Link>
-          </div>
-        </section>
+        </div>
       </div>
     );
   }
 
+  // Compute deterministic SVG coordinates for our custom dual-curve area chart
+  const chartWidth = 560;
+  const chartHeight = 185;
+  const padX = 24;
+  const padTop = 16;
+  const padBottom = 26;
+  const innerW = chartWidth - padX * 2;
+  const innerH = chartHeight - padTop - padBottom;
+
+  const volumePoints = activeSeries.map((pt, i) => {
+    const x =
+      activeSeries.length > 1
+        ? padX + (i / (activeSeries.length - 1)) * innerW
+        : padX + innerW / 2;
+    const y = padTop + innerH - (pt.volume / maxSeriesVolume) * innerH;
+    return { x, y, ...pt };
+  });
+
+  const commissionPoints = activeSeries.map((pt, i) => {
+    const x =
+      activeSeries.length > 1
+        ? padX + (i / (activeSeries.length - 1)) * innerW
+        : padX + innerW / 2;
+    const y = padTop + innerH - ((pt.commission * 3.2) / maxSeriesVolume) * innerH;
+    return { x, y, ...pt };
+  });
+
+  const buildPolyline = (pts: { x: number; y: number }[]) =>
+    pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+  const buildAreaPath = (pts: { x: number; y: number }[]) => {
+    if (pts.length === 0) return '';
+    const baseline = padTop + innerH;
+    const lineCoords = pts
+      .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+      .join(' ');
+    return `${lineCoords} L ${pts[pts.length - 1].x.toFixed(1)} ${baseline} L ${pts[0].x.toFixed(1)} ${baseline} Z`;
+  };
+
   return (
-    <div className="space-y-6 pb-14" data-testid="ambassador-lounge-page">
+    <div className="space-y-4 md:space-y-5 pb-14" data-testid="ambassador-lounge-page">
       {/* =====================================================================
-          1. VERIFIED AMBASSADOR IDENTITY & TRACKING HERO
+          1. HOME-STYLE MOBILE TOP HERO CARD (STICKS FLUSH FROM TOP BAR, ZERO DEAD SPACE)
          ===================================================================== */}
-      <section
-        className="relative overflow-hidden rounded-[26px] border border-[#7A12F5]/30 p-5 sm:p-7 text-white shadow-lg"
-        style={{
-          background:
-            'linear-gradient(135deg, #2A1263 0%, #1B1045 50%, #0D0E18 100%)',
-        }}
-      >
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="space-y-2.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#C4B5FD]">
-              <span>Ambassador Lounge</span>
-              <span aria-hidden="true">·</span>
-              <span>{tierMeta.label}</span>
-              <span aria-hidden="true">·</span>
-              <span className="tabular-nums">{perf.commissionRatePct}% Cash Commission</span>
-            </div>
+      <div className="relative overflow-hidden -mx-3.5 sm:-mx-5 -mt-5 md:mx-0 md:mt-0 rounded-none rounded-b-[28px] md:rounded-[28px] bg-gradient-to-br from-[#7A12F5] via-[#660CD9] to-[#4A00A8] p-4 pt-4 md:p-6 text-white shadow-xl">
+        <OknWatermark variant="hero" size="lg" />
 
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white truncate">
-                {displayName}
-              </h1>
-              <AmbassadorVerifiedBadge size="md" />
-            </div>
-
-            <p className="max-w-2xl text-xs sm:text-sm text-white/80 leading-relaxed">
-              {perf.customOfferNote}
-            </p>
-
-            {/* Personal Tracking Link Bar */}
-            <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-xl">
-              <input
-                type="text"
-                readOnly
-                value={referralLink}
-                aria-label="Your verified ambassador tracking link"
-                className="h-10 flex-1 rounded-xl border border-white/15 bg-black/30 px-3.5 font-mono text-xs font-semibold text-white outline-none select-all"
+        {/* Top Row: Avatar + Name/Tier on Left, Compact Admin & Share Pills on Right */}
+        <div className="relative z-10 flex items-center justify-between gap-2 mb-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="size-10 sm:size-11 shrink-0 overflow-hidden rounded-full border-2 border-white/25 bg-white/10 shadow-sm">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/ambassador-kit/avatars/user.jpg"
+                alt={displayName}
+                referrerPolicy="no-referrer"
+                className="size-full object-cover"
               />
-              <button
-                type="button"
-                onClick={() => void copyReferralLink()}
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-white px-4 text-xs font-extrabold text-[#4C1D95] hover:bg-purple-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                {copiedLink ? <Check className="size-3.5 text-[#10B981]" /> : <Copy className="size-3.5" />}
-                <span>{copiedLink ? 'Copied' : 'Copy Link'}</span>
-              </button>
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h1 className="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
+                  {displayName}
+                </h1>
+                <AmbassadorVerifiedBadge size="xs" />
+              </div>
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#E4D3FF] whitespace-nowrap">
+                <span>{tierMeta.shortLabel} Tier</span>
+                <span aria-hidden="true">·</span>
+                <span className="text-[#4EEDB2] font-extrabold tabular-nums">
+                  {perf.commissionRatePct}% Cash
+                </span>
+              </div>
             </div>
           </div>
 
-          {/* Right Quick Actions */}
-          <div className="flex flex-wrap lg:flex-col items-stretch gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={() =>
-                openShareCard('referrals', 'button', {
-                  badgeLabel: tierMeta.label,
-                  headlineValue: formatUsd(perf.totalCashEarnedUsd),
-                  deltaLabel: `${perf.commissionRatePct}% Cash · ${formatCompactOkn(perf.oknAllocated)}`,
-                  subMetrics: [
-                    { label: 'Sales Volume', value: formatUsd(perf.totalSalesGeneratedUsd, { compact: true }) },
-                    { label: 'Buyers', value: `${perf.verifiedBuyers} verified`, tone: 'emerald' },
-                    { label: '$OKN Vested', value: formatCompactOkn(vesting.unlockedOkn), tone: 'purple' },
-                  ],
-                  shareSummary: `Verified ${tierMeta.label} at @OKNexus (${handle}) — ${formatUsd(perf.totalCashEarnedUsd)} earned + ${formatCompactOkn(perf.oknAllocated)} allocated!`,
-                })
-              }
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#7A12F5] px-4 text-xs font-extrabold text-white shadow-sm hover:bg-[#8C38F7] transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <Share2 className="size-3.5" />
-              <span>Share Ambassador Card</span>
-            </button>
-
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => openAmbassadorModal('admin')}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/10 px-4 text-xs font-bold text-white hover:bg-white/15 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex h-7 items-center justify-center gap-1 rounded-full bg-white/15 px-2.5 text-[11px] font-extrabold text-white ring-1 ring-inset ring-white/20 hover:bg-white/25 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
             >
-              <SlidersHorizontal className="size-3.5" />
-              <span>Program Admin</span>
+              <SlidersHorizontal className="size-3 shrink-0" />
+              <span>Admin</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleShareAmbassadorCard}
+              className="inline-flex h-7 items-center justify-center gap-1 rounded-full bg-white/18 px-2.5 text-[11px] font-extrabold text-white ring-1 ring-inset ring-white/25 hover:bg-white/25 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+            >
+              <Share2 className="size-3 shrink-0" />
+              <span>Share</span>
             </button>
           </div>
         </div>
-      </section>
 
-      {/* =====================================================================
-          2. FUNDAMENTAL RULE: 6 TRANSPARENT AMBASSADOR METRICS
-         ===================================================================== */}
-      <section aria-label="Ambassador reward transparency" className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--s1)] p-4 sm:p-5">
-          <div className="text-xs font-semibold text-[var(--mut)]">Sales Generated</div>
-          <div className="mt-1.5 text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums text-[var(--tx)]">
-            {formatUsd(perf.totalSalesGeneratedUsd)}
-          </div>
-          <div className="mt-1 text-[11px] font-semibold text-[var(--mut)] tabular-nums">
-            {perf.verifiedBuyers} verified buyers · {perf.conversionRatePct}% conv.
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--s1)] p-4 sm:p-5">
-          <div className="text-xs font-semibold text-[var(--mut)]">Total Cash Earned</div>
-          <div className="mt-1.5 text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums text-[#2FBD8E]">
-            {formatUsd(perf.totalCashEarnedUsd)}
-          </div>
-          <div className="mt-1 text-[11px] font-semibold text-[var(--mut)] tabular-nums">
-            {perf.commissionRatePct}% verified cash commission
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--s1)] p-4 sm:p-5">
-          <div className="text-xs font-semibold text-[var(--mut)]">Pending Verification</div>
-          <div className="mt-1.5 text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums text-[#F59E0B]">
-            {formatUsd(perf.pendingVerificationUsd)}
-          </div>
-          <div className="mt-1 text-[11px] font-semibold text-[var(--mut)]">
-            7-day anti-fraud settlement window
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--s1)] p-4 sm:p-5">
-          <div className="text-xs font-semibold text-[var(--mut)]">Available to Withdraw</div>
-          <div
-            data-testid="lounge-available-withdraw"
-            className="mt-1.5 text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums text-[var(--tx)]"
-          >
-            {formatUsd(perf.availableToWithdrawUsd)}
-          </div>
-          <div className="mt-1 text-[11px] font-semibold text-[#2FBD8E]">
-            Ready for Monday USDT / USDC payout
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--s1)] p-4 sm:p-5">
-          <div className="text-xs font-semibold text-[var(--mut)]">$OKN Token Allocation</div>
-          <div className="mt-1.5 text-xl sm:text-2xl font-extrabold tracking-tight tabular-nums text-[#7A12F5] dark:text-[#C4B5FD]">
-            {perf.oknAllocated.toLocaleString('en-US')} $OKN
-          </div>
-          <div className="mt-1 text-[11px] font-semibold text-[var(--mut)] tabular-nums">
-            {vesting.unlockedOkn.toLocaleString('en-US')} vested ({vesting.progressPct}%) ·{' '}
-            {vesting.monthlyUnlockOkn.toLocaleString('en-US')}/mo
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--s1)] p-4 sm:p-5">
+        {/* Nested Frosted Glass Profit & Tracking Card (Exact Home Portfolio Pattern) */}
+        <div
+          aria-label="Ambassador reward transparency"
+          className="relative z-10 rounded-[20px] border border-white/15 bg-black/25 p-3.5 sm:p-4 backdrop-blur-md flex flex-col gap-3"
+        >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[var(--mut)]">Next Milestone Unlock</span>
-            <span className="text-[11px] font-extrabold tabular-nums text-[#7A12F5] dark:text-[#C4B5FD]">
-              {milestone.progressPct}%
-            </span>
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#E6D7FF]/85">
+                Total Cash Earned
+              </div>
+              <div className="num text-2xl sm:text-3xl font-extrabold text-white leading-tight mt-0.5 tabular-nums">
+                {formatUsd(perf.totalCashEarnedUsd)}
+              </div>
+            </div>
+
+            <div className="flex flex-col items-end gap-1">
+              <span
+                data-testid="lounge-available-withdraw"
+                className="rounded-xl border border-[#2FBD8E]/40 bg-[#2FBD8E]/20 px-2.5 py-1 text-xs font-extrabold text-[#4EEDB2] whitespace-nowrap tabular-nums"
+              >
+                {formatUsd(perf.availableToWithdrawUsd)} ready
+              </span>
+              <span className="text-[11px] font-semibold text-[#E9DAFF]/85 tabular-nums">
+                Pending: {formatUsd(perf.pendingVerificationUsd)}
+              </span>
+            </div>
           </div>
-          <div className="mt-1.5 text-base sm:text-lg font-extrabold tracking-tight tabular-nums text-[var(--tx)]">
-            {milestone.isMaxTier
-              ? 'Max Tier Unlocked (20%)'
-              : `${formatUsd(milestone.remainingUsd, { compact: true })} to ${milestone.label}`}
+
+          <div className="h-[1px] bg-white/12" />
+
+          {/* Compact 3-Metric Key Profit Row */}
+          <div className="grid grid-cols-3 gap-2 text-left">
+            <div className="rounded-xl bg-white/[0.08] px-2.5 py-2">
+              <div className="text-[10px] font-semibold text-[#E9DAFF]/80">Sales Volume</div>
+              <div className="num text-xs sm:text-sm font-extrabold text-white mt-0.5 tabular-nums">
+                {formatUsd(perf.totalSalesGeneratedUsd, { compact: true })}
+              </div>
+              <div className="text-[10px] text-[#E9DAFF]/70 tabular-nums">
+                {perf.verifiedBuyers} buyers
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-white/[0.08] px-2.5 py-2">
+              <div className="text-[10px] font-semibold text-[#E9DAFF]/80">$OKN Allocated</div>
+              <div className="num text-xs sm:text-sm font-extrabold text-white mt-0.5 tabular-nums">
+                {perf.oknAllocated.toLocaleString('en-US')}
+              </div>
+              <div className="text-[10px] text-[#E9DAFF]/70 tabular-nums">
+                {vesting.progressPct}% vested
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-white/[0.08] px-2.5 py-2">
+              <div className="text-[10px] font-semibold text-[#E9DAFF]/80">
+                Next Tier ({milestone.progressPct}%)
+              </div>
+              <div className="num text-xs sm:text-sm font-extrabold text-[#4EEDB2] mt-0.5 tabular-nums truncate">
+                {milestone.isMaxTier
+                  ? 'Max Tier'
+                  : `${formatUsd(milestone.remainingUsd, { compact: true })} left`}
+              </div>
+              <div className="text-[10px] text-[#E9DAFF]/70 truncate">
+                +{formatCompactOkn(milestone.bonusOkn)}
+              </div>
+            </div>
           </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--s2)]">
-            <div
-              className="h-full rounded-full bg-[#7A12F5]"
-              style={{ width: `${milestone.progressPct}%` }}
+
+          {/* Compact Single-Row Referral Tracking Link Bar */}
+          <div className="flex items-center justify-between rounded-xl bg-white/[0.08] px-3 py-2 gap-2">
+            <input
+              type="text"
+              readOnly
+              value={referralLink}
+              aria-label="Your verified ambassador tracking link"
+              className="min-w-0 flex-1 bg-transparent font-mono text-xs font-semibold text-white/95 outline-none select-all truncate"
             />
-          </div>
-          <div className="mt-1.5 text-[11px] font-semibold text-[var(--mut)]">
-            Unlocks +{milestone.bonusOkn.toLocaleString('en-US')} $OKN bonus · {milestone.nextCommissionPct}% tier
+            <button
+              type="button"
+              onClick={() => void copyReferralLink()}
+              className="inline-flex h-7 items-center gap-1 rounded-full bg-white px-3 text-[11px] font-extrabold text-[#4A00A8] hover:bg-purple-50 active:scale-95 transition-all shrink-0 cursor-pointer"
+            >
+              {copiedLink ? (
+                <Check className="size-3 text-[#10B981]" />
+              ) : (
+                <Copy className="size-3" />
+              )}
+              <span>{copiedLink ? 'Copied' : 'Copy Link'}</span>
+            </button>
           </div>
         </div>
-      </section>
+      </div>
 
       {/* =====================================================================
-          3. PERFORMANCE CHARTS (EARNINGS TREND + CHANNEL ATTRIBUTION)
+          2. THEME-ADAPTIVE PERFORMANCE CHARTS (LIGHT & DARK MODE)
          ===================================================================== */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-        {/* Earnings & Volume Area Chart */}
-        <div className="lg:col-span-7 rounded-[24px] border border-[var(--line)] bg-[var(--s1)] p-5 space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Interactive Dual-Curve SVG Area Chart */}
+        <div className="lg:col-span-7 rounded-[24px] border border-[var(--line)] bg-[var(--s1)] p-4 sm:p-5 text-[var(--tx)] shadow-sm space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-extrabold text-[var(--tx)]">
+              <h2 className="text-sm sm:text-base font-extrabold text-[var(--tx)]">
                 Cash Commissions &amp; Sales Volume
               </h2>
-              <p className="text-xs text-[var(--mut)]">
-                Verified referral conversions tracked in real time
-              </p>
+              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--mut)]">
+                <span>{selectedPoint.label}:</span>
+                <span className="font-extrabold text-[#10B981] tabular-nums">
+                  {formatUsd(selectedPoint.volume)} sales
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="font-extrabold text-[#7A12F5] tabular-nums">
+                  {formatUsd(selectedPoint.commission)} cash
+                </span>
+              </div>
             </div>
 
             <div className="flex items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--s2)] p-1">
@@ -435,11 +481,14 @@ export default function AmbassadorLoungePage() {
                 <button
                   key={win}
                   type="button"
-                  onClick={() => setChartWindow(win)}
+                  onClick={() => {
+                    setChartWindow(win);
+                    setActivePointIdx(null);
+                  }}
                   className={cn(
                     'rounded-lg px-2.5 py-1 text-xs font-extrabold uppercase transition-colors cursor-pointer',
                     chartWindow === win
-                      ? 'bg-[#7A12F5] text-white'
+                      ? 'bg-[#7A12F5] text-white shadow-sm'
                       : 'text-[var(--mut)] hover:text-[var(--tx)]',
                   )}
                 >
@@ -449,127 +498,183 @@ export default function AmbassadorLoungePage() {
             </div>
           </div>
 
-          <div className="h-[240px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={EARNINGS_SERIES[chartWindow]} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="ambCommFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#7A12F5" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="#7A12F5" stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="ambVolFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#2FBD8E" stopOpacity={0.22} />
-                    <stop offset="100%" stopColor="#2FBD8E" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.16)" vertical={false} />
-                <XAxis
-                  dataKey="label"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#94A3B8', fontSize: 11, fontWeight: 600 }}
-                />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#94A3B8', fontSize: 11 }}
-                  tickFormatter={(v) => `$${v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`}
-                />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#11131C',
-                    border: '1px solid rgba(255,255,255,0.12)',
-                    borderRadius: 12,
-                    fontSize: 12,
-                    color: '#fff',
-                  }}
-                  formatter={(value: unknown, name: unknown) => [
-                    formatUsd(Number(value) || 0),
-                    name === 'commission' ? 'Cash Commission' : 'Sales Volume',
-                  ]}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="volume"
-                  stroke="#2FBD8E"
-                  strokeWidth={2}
-                  fill="url(#ambVolFill)"
-                />
-                <Area
-                  type="monotone"
-                  dataKey="commission"
-                  stroke="#7A12F5"
-                  strokeWidth={2.5}
-                  fill="url(#ambCommFill)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+          <div className="relative w-full pt-1">
+            <svg
+              viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+              className="recharts-surface h-[200px] w-full overflow-visible"
+              role="img"
+              aria-label="Cash commissions and sales volume trend chart"
+            >
+              <defs>
+                <linearGradient id="oknVolGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#10B981" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#10B981" stopOpacity="0.0" />
+                </linearGradient>
+                <linearGradient id="oknCommGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#7A12F5" stopOpacity="0.38" />
+                  <stop offset="100%" stopColor="#7A12F5" stopOpacity="0.0" />
+                </linearGradient>
+              </defs>
+
+              {/* Horizontal Grid Lines */}
+              {[0, 0.33, 0.66, 1].map((ratio, idx) => {
+                const y = padTop + ratio * innerH;
+                return (
+                  <line
+                    key={idx}
+                    x1={padX}
+                    y1={y}
+                    x2={chartWidth - padX}
+                    y2={y}
+                    stroke="var(--line)"
+                    strokeDasharray="4 4"
+                  />
+                );
+              })}
+
+              {/* Sales Volume Emerald Area + Line */}
+              <path d={buildAreaPath(volumePoints)} fill="url(#oknVolGrad)" />
+              <polyline
+                fill="none"
+                stroke="#10B981"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                points={buildPolyline(volumePoints)}
+              />
+
+              {/* Cash Commission Violet Area + Line */}
+              <path d={buildAreaPath(commissionPoints)} fill="url(#oknCommGrad)" />
+              <polyline
+                fill="none"
+                stroke="#7A12F5"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                points={buildPolyline(commissionPoints)}
+              />
+
+              {/* Interactive Data Nodes & X-Axis Labels */}
+              {volumePoints.map((pt, i) => {
+                const commPt = commissionPoints[i];
+                const isSelected =
+                  activePointIdx === i ||
+                  (activePointIdx === null && i === volumePoints.length - 1);
+                return (
+                  <g
+                    key={pt.label}
+                    className="cursor-pointer"
+                    onMouseEnter={() => setActivePointIdx(i)}
+                    onClick={() => setActivePointIdx(i)}
+                  >
+                    {isSelected ? (
+                      <line
+                        x1={pt.x}
+                        y1={padTop}
+                        x2={pt.x}
+                        y2={padTop + innerH}
+                        stroke="rgba(122,18,245,0.35)"
+                        strokeWidth="1.5"
+                      />
+                    ) : null}
+                    <circle
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={isSelected ? 5 : 3.5}
+                      fill="var(--s1)"
+                      stroke="#10B981"
+                      strokeWidth="2.5"
+                    />
+                    {commPt ? (
+                      <circle
+                        cx={commPt.x}
+                        cy={commPt.y}
+                        r={isSelected ? 5.5 : 4}
+                        fill="#7A12F5"
+                        stroke="#FFFFFF"
+                        strokeWidth="2"
+                      />
+                    ) : null}
+                    <text
+                      x={pt.x}
+                      y={chartHeight - 4}
+                      textAnchor="middle"
+                      fill={isSelected ? 'var(--tx)' : 'var(--mut)'}
+                      fontSize="11"
+                      fontWeight={isSelected ? '800' : '600'}
+                    >
+                      {pt.label}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
           </div>
         </div>
 
-        {/* Channel Attribution Bar Chart */}
-        <div className="lg:col-span-5 rounded-[24px] border border-[var(--line)] bg-[var(--s1)] p-5 space-y-4">
+        {/* Channel Attribution Breakdown */}
+        <div className="lg:col-span-5 rounded-[24px] border border-[var(--line)] bg-[var(--s1)] p-4 sm:p-5 text-[var(--tx)] shadow-sm flex flex-col justify-between space-y-3.5">
           <div>
-            <h2 className="text-base font-extrabold text-[var(--tx)]">
-              Sales by Community Channel
+            <h2 className="text-sm sm:text-base font-extrabold text-[var(--tx)]">
+              Sales by Channel
             </h2>
-            <p className="text-xs text-[var(--mut)]">
-              Attributed presale purchases across your linked channels
+            <p className="mt-0.5 text-xs text-[var(--mut)]">
+              Verified presale volume across linked channels
             </p>
           </div>
 
-          <div className="h-[240px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={CHANNEL_ATTRIBUTION} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.16)" vertical={false} />
-                <XAxis
-                  dataKey="channel"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#94A3B8', fontSize: 11, fontWeight: 600 }}
-                />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#94A3B8', fontSize: 11 }}
-                  tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
-                />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#11131C',
-                    border: '1px solid rgba(255,255,255,0.12)',
-                    borderRadius: 12,
-                    fontSize: 12,
-                    color: '#fff',
-                  }}
-                  formatter={(value: unknown) => [formatUsd(Number(value) || 0), 'Verified Sales']}
-                />
-                <Bar dataKey="sales" fill="#7A12F5" radius={[8, 8, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+          <div className="space-y-3 my-auto">
+            {CHANNEL_ATTRIBUTION.map((item) => (
+              <div key={item.channel} className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="flex size-5 items-center justify-center rounded-md text-[10px] font-black text-white"
+                      style={{ backgroundColor: item.color }}
+                    >
+                      {item.code}
+                    </span>
+                    <span className="font-bold text-[var(--tx)]">{item.channel}</span>
+                    <span className="text-[var(--mut)] tabular-nums">· {item.buyers}</span>
+                  </div>
+                  <span className="font-extrabold tabular-nums text-[var(--tx)]">
+                    {formatUsd(item.sales)}
+                  </span>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--s2)]">
+                  <div
+                    className="h-full rounded-full transition-all"
+                    style={{
+                      width: `${item.sharePct}%`,
+                      backgroundColor: item.color,
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
-      </section>
+      </div>
 
       {/* =====================================================================
-          4. WEEKLY STABLECOIN WITHDRAWALS & PAYOUT LEDGER
+          3. WEEKLY STABLECOIN WITHDRAWALS & PAYOUT LEDGER
          ===================================================================== */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Request Withdrawal Form */}
         <form
           onSubmit={handleWithdrawSubmit}
-          className="lg:col-span-5 rounded-[24px] border border-[var(--line)] bg-[var(--s1)] p-5 space-y-4"
+          className="lg:col-span-5 rounded-[24px] border border-[var(--line)] bg-[var(--s1)] p-4 sm:p-5 text-[var(--tx)] shadow-sm space-y-3.5"
         >
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-extrabold text-[var(--tx)]">
+              <h2 className="text-sm sm:text-base font-extrabold text-[var(--tx)]">
                 Weekly Stablecoin Withdrawal
               </h2>
               <p className="text-xs text-[var(--mut)]">
-                Processed every Monday directly to your bound BEP-20 wallet
+                Monday payouts directly to your BEP-20 wallet
               </p>
             </div>
-            <Wallet className="size-5 text-[#7A12F5] dark:text-[#C4B5FD] shrink-0" />
+            <Wallet className="size-5 text-[#7A12F5] shrink-0" />
           </div>
 
           <div className="grid grid-cols-3 gap-2">
@@ -579,9 +684,9 @@ export default function AmbassadorLoungePage() {
                 type="button"
                 onClick={() => setWithdrawAsset(asset)}
                 className={cn(
-                  'h-10 rounded-xl border text-xs font-extrabold transition-colors cursor-pointer',
+                  'h-9 rounded-xl border text-xs font-extrabold transition-colors cursor-pointer',
                   withdrawAsset === asset
-                    ? 'border-[#7A12F5] bg-[#7A12F5]/15 text-[#7A12F5] dark:text-[#C4B5FD]'
+                    ? 'border-[#7A12F5] bg-[#7A12F5] text-white'
                     : 'border-[var(--line)] bg-[var(--s2)] text-[var(--mut)] hover:text-[var(--tx)]',
                 )}
               >
@@ -590,7 +695,7 @@ export default function AmbassadorLoungePage() {
             ))}
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <div className="flex items-center justify-between text-xs">
               <label htmlFor="amb-withdraw-amount" className="font-bold text-[var(--tx)]">
                 Amount (USD)
@@ -598,7 +703,7 @@ export default function AmbassadorLoungePage() {
               <button
                 type="button"
                 onClick={() => setWithdrawAmount(String(perf.availableToWithdrawUsd))}
-                className="font-extrabold text-[#7A12F5] dark:text-[#C4B5FD] hover:underline cursor-pointer tabular-nums"
+                className="font-extrabold text-[#7A12F5] hover:underline cursor-pointer tabular-nums"
               >
                 Max: {formatUsd(perf.availableToWithdrawUsd)}
               </button>
@@ -611,11 +716,11 @@ export default function AmbassadorLoungePage() {
               value={withdrawAmount}
               onChange={(e) => setWithdrawAmount(e.target.value)}
               placeholder="500.00"
-              className="h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--s2)] px-3.5 text-sm font-bold tabular-nums text-[var(--tx)] outline-none focus:border-[#7A12F5]"
+              className="h-10 w-full rounded-xl border border-[var(--line)] bg-[var(--s2)] px-3.5 text-sm font-bold tabular-nums text-[var(--tx)] outline-none focus:border-[#7A12F5]"
             />
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <label htmlFor="amb-withdraw-wallet" className="block text-xs font-bold text-[var(--tx)]">
               Payout Wallet (BEP-20)
             </label>
@@ -635,7 +740,7 @@ export default function AmbassadorLoungePage() {
           <button
             type="submit"
             data-testid="lounge-request-withdraw-btn"
-            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#7A12F5] px-4 text-xs sm:text-sm font-extrabold text-white shadow-sm hover:bg-[#8C38F7] transition-colors cursor-pointer"
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7A12F5] to-[#8C38F7] px-4 text-xs font-extrabold text-white shadow-sm hover:brightness-110 transition-all cursor-pointer"
           >
             <ArrowDownToLine className="size-4" />
             <span>Request {withdrawAsset} Payout</span>
@@ -643,18 +748,20 @@ export default function AmbassadorLoungePage() {
         </form>
 
         {/* Payout History Ledger */}
-        <div className="lg:col-span-7 rounded-[24px] border border-[var(--line)] bg-[var(--s1)] p-5 space-y-4">
+        <div className="lg:col-span-7 rounded-[24px] border border-[var(--line)] bg-[var(--s1)] p-4 sm:p-5 text-[var(--tx)] shadow-sm space-y-3.5">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-extrabold text-[var(--tx)]">Payout &amp; Vesting Ledger</h2>
+              <h2 className="text-sm sm:text-base font-extrabold text-[var(--tx)]">
+                Payout &amp; Vesting Ledger
+              </h2>
               <p className="text-xs text-[var(--mut)]">
-                Total settled to date: {formatUsd(perf.withdrawnToDateUsd)} · $OKN unlocked:{' '}
-                {vesting.unlockedOkn.toLocaleString('en-US')}
+                Settled: {formatUsd(perf.withdrawnToDateUsd)} · Unlocked:{' '}
+                {vesting.unlockedOkn.toLocaleString('en-US')} $OKN
               </p>
             </div>
             <Link
               href="/app/leaderboard"
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#7A12F5] dark:text-[#C4B5FD] hover:underline shrink-0"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#7A12F5] hover:underline shrink-0"
             >
               <Trophy className="size-3.5" />
               <span>Rankings</span>
@@ -671,7 +778,7 @@ export default function AmbassadorLoungePage() {
                   <div className="font-extrabold text-[var(--tx)] tabular-nums">
                     {formatUsd(wd.amountUsd)} · {wd.asset}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-[var(--mut)] font-mono">
+                  <div className="mt-0.5 text-[11px] text-[var(--mut)] font-mono truncate">
                     {wd.wallet} ·{' '}
                     {new Date(wd.requestedAt).toLocaleDateString('en-US', {
                       month: 'short',
@@ -684,7 +791,7 @@ export default function AmbassadorLoungePage() {
                 <span
                   className={cn(
                     'text-xs font-extrabold shrink-0',
-                    wd.status === 'paid' ? 'text-[#2FBD8E]' : 'text-[#F59E0B]',
+                    wd.status === 'paid' ? 'text-[#10B981]' : 'text-[#F59E0B]',
                   )}
                 >
                   {wd.status === 'paid' ? 'Paid' : 'Scheduled · Mon'}
@@ -693,22 +800,23 @@ export default function AmbassadorLoungePage() {
             ))}
           </div>
         </div>
-      </section>
+      </div>
 
       {/* =====================================================================
-          5. OFFICIAL OKNEXUS MARKETING MEDIA KIT & CREATIVE DOWNLOADS
+          4. OFFICIAL OKNEXUS MARKETING MEDIA KIT & CREATIVE DOWNLOADS
          ===================================================================== */}
-      <section
+      <div
+        role="region"
         aria-label="Marketing Creatives and Media Downloads"
-        className="rounded-[24px] border border-[var(--line)] bg-[var(--s1)] p-5 sm:p-6 space-y-5"
+        className="rounded-[24px] border border-[var(--line)] bg-[var(--s1)] p-4 sm:p-5 text-[var(--tx)] shadow-sm space-y-4"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-extrabold tracking-tight text-[var(--tx)]">
-              Marketing Media Kit &amp; Downloads
+            <h2 className="text-sm sm:text-base font-extrabold tracking-tight text-[var(--tx)]">
+              Marketing Media Kit
             </h2>
-            <p className="text-xs sm:text-sm text-[var(--mut)]">
-              Ready-to-publish OKNexus flyers, short-form vertical video packs, ad banners, and transparent brand logos.
+            <p className="text-xs text-[var(--mut)]">
+              Official OKNexus flyers, short-form videos, banners, and logos
             </p>
           </div>
 
@@ -722,7 +830,7 @@ export default function AmbassadorLoungePage() {
                   type="button"
                   onClick={() => setMediaFilter(tab.key)}
                   className={cn(
-                    'rounded-lg px-3 py-1.5 text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap shrink-0',
+                    'rounded-lg px-2.5 py-1 text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap shrink-0',
                     active
                       ? 'bg-[#7A12F5] text-white'
                       : 'text-[var(--mut)] hover:text-[var(--tx)]',
@@ -736,77 +844,60 @@ export default function AmbassadorLoungePage() {
         </div>
 
         {/* Creatives Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {filteredCreatives.map((asset) => {
             const isLogo = asset.category === 'brand';
             return (
               <article
                 key={asset.id}
                 data-testid={`media-asset-${asset.id}`}
-                className="flex flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--s2)]"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--s2)] transition-all hover:border-[#7A12F5]/50"
               >
                 {/* Visual Preview Frame */}
-                <div className="relative h-52 w-full overflow-hidden bg-[#0B0C14] flex items-center justify-center">
+                <div className="relative h-44 w-full overflow-hidden bg-[#12131A] flex items-center justify-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={asset.previewSrc}
                     alt={asset.title}
                     referrerPolicy="no-referrer"
                     className={cn(
+                      'transition-transform duration-300 group-hover:scale-[1.03]',
                       isLogo
-                        ? 'size-28 object-contain drop-shadow-[0_6px_22px_rgba(122,18,245,0.4)]'
+                        ? 'size-24 object-contain drop-shadow-[0_6px_22px_rgba(122,18,245,0.4)]'
                         : 'size-full object-cover',
                     )}
                   />
-                  {/* Scrim for high-contrast overlay brand mark on flyers/banners/videos */}
                   {!isLogo ? (
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/30" />
-                  ) : null}
-
-                  {/* Top-left OKNexus White Brand Lockup on campaign creatives */}
-                  {!isLogo ? (
-                    <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-1.5">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/brand/oknexus-logo-white.png"
-                        alt=""
-                        className="size-4 object-contain"
-                      />
-                      <span className="text-[11px] font-extrabold tracking-tight text-white">
-                        OKNexus
-                      </span>
-                    </div>
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/25" />
                   ) : null}
 
                   {asset.isVideoPack ? (
-                    <div className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-lg bg-black/70 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
-                      <Film className="size-3.5 text-[#C4B5FD]" />
+                    <div className="pointer-events-none absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-lg bg-black/70 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-sm">
+                      <Film className="size-3 text-[#C4B5FD]" />
                       <span>{asset.durationLabel}</span>
                     </div>
                   ) : null}
                 </div>
 
                 {/* Metadata + Actions */}
-                <div className="flex flex-1 flex-col justify-between gap-3 p-4">
-                  <div className="space-y-1">
-                    <h3 className="text-sm font-extrabold text-[var(--tx)] leading-snug">
+                <div className="flex flex-1 flex-col justify-between gap-2.5 p-3.5">
+                  <div>
+                    <h3 className="text-xs sm:text-sm font-extrabold text-[var(--tx)] leading-snug">
                       {asset.title}
                     </h3>
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-[var(--mut)]">
+                    <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] font-medium text-[var(--mut)]">
                       <span>{asset.formatLabel}</span>
                       <span aria-hidden="true">·</span>
                       <span className="tabular-nums">{asset.dimensions}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums">{asset.fileSize}</span>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 pt-1">
+                  <div className="flex items-center gap-2">
                     <a
                       href={asset.downloadSrc}
                       download={asset.downloadFilename}
                       onClick={() => toast.success(`Downloading ${asset.downloadFilename}`)}
-                      className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#7A12F5] px-3 text-xs font-extrabold text-white hover:bg-[#8C38F7] transition-colors whitespace-nowrap"
+                      className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#7A12F5] px-3 text-xs font-extrabold text-white hover:bg-[#8C38F7] transition-all whitespace-nowrap"
                     >
                       <Download className="size-3.5" />
                       <span>Download</span>
@@ -815,11 +906,11 @@ export default function AmbassadorLoungePage() {
                     <button
                       type="button"
                       onClick={() => void copyCreativeCaption(asset.id, asset.captionTemplate)}
-                      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--s1)] px-3 text-xs font-bold text-[var(--tx)] hover:border-[#7A12F5]/50 transition-colors cursor-pointer whitespace-nowrap"
+                      className="inline-flex h-8 items-center justify-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--s1)] px-2.5 text-xs font-bold text-[var(--tx)] hover:bg-[var(--s2)] transition-colors cursor-pointer whitespace-nowrap"
                     >
                       {copiedCaptionId === asset.id ? (
                         <>
-                          <Check className="size-3.5 text-[#2FBD8E]" />
+                          <Check className="size-3.5 text-[#10B981]" />
                           <span>Copied</span>
                         </>
                       ) : (
@@ -835,7 +926,7 @@ export default function AmbassadorLoungePage() {
             );
           })}
         </div>
-      </section>
+      </div>
     </div>
   );
 }

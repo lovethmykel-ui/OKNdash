@@ -522,35 +522,46 @@ function ProfileTab({ user, isLoading, showGuest }: TabStateProps) {
 
   return (
     <div className="space-y-5">
-      {/* OKNexus Top Ambassador Program Card on Profile */}
+      {/* OKNexus Top Ambassador Program Card on Profile (Light & Dark Mode Adaptive) */}
       <section
         data-testid="profile-ambassador-card"
-        className="rounded-[24px] border border-[#7A12F5]/30 bg-[var(--s1)] p-5 sm:p-6 shadow-sm space-y-4"
+        className="overflow-hidden rounded-[24px] border border-[var(--line)] bg-[var(--s1)] text-[var(--tx)] shadow-sm"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--line)]">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-[var(--tx)]">
-                OKNexus Top Ambassador
-              </h2>
-              {isApproved ? <AmbassadorVerifiedBadge size="sm" /> : null}
+        <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="relative size-11 shrink-0 overflow-hidden rounded-full border border-[var(--line)] bg-[var(--s2)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/ambassador-kit/avatars/user.jpg"
+                alt=""
+                referrerPolicy="no-referrer"
+                className="size-full object-cover"
+              />
             </div>
-            <p className="text-xs sm:text-sm text-[var(--mut)]">
-              {isApproved
-                ? `${AMBASSADOR_TIER_CATALOG[ambassador.performance.tier].label} · ${ambassador.performance.commissionRatePct}% Cash + ${formatCompactOkn(ambassador.performance.oknAllocated)}`
-                : isPending
-                  ? 'Your application is pending admin review. Once approved, your purple verified checkmark and Ambassador Lounge unlock automatically.'
-                  : 'Earn up to 20% cash commissions, weekly stablecoin payouts, performance-based $OKN allocations, and verified creator status.'}
-            </p>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h2 className="text-sm sm:text-base font-extrabold tracking-tight text-[var(--tx)] truncate">
+                  OKNexus Top Ambassador
+                </h2>
+                {isApproved ? <AmbassadorVerifiedBadge size="xs" /> : null}
+              </div>
+              <p className="text-xs text-[var(--mut)] truncate">
+                {isApproved
+                  ? `${AMBASSADOR_TIER_CATALOG[ambassador.performance.tier].label} · ${ambassador.performance.commissionRatePct}% Cash + ${formatCompactOkn(ambassador.performance.oknAllocated)}`
+                  : isPending
+                    ? 'Pending admin review for Purple Checkmark & Lounge'
+                    : 'Earn up to 20% cash commissions + $OKN allocations'}
+              </p>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             {isApproved ? (
               <Link
                 href="/app/ambassador-lounge"
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#7A12F5] px-4 text-xs font-extrabold text-white shadow-sm hover:bg-[#8C38F7] transition-colors whitespace-nowrap"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#7A12F5] to-[#8C38F7] px-4 text-xs font-extrabold text-white shadow-sm hover:brightness-110 transition-all whitespace-nowrap"
               >
-                <span>Open Ambassador Lounge</span>
+                <span>Lounge</span>
                 <ArrowRight className="size-3.5" />
               </Link>
             ) : isPending ? (
@@ -559,27 +570,26 @@ function ProfileTab({ user, isLoading, showGuest }: TabStateProps) {
                   type="button"
                   onClick={() => openAmbassadorModal('admin')}
                   data-testid="profile-review-admin-btn"
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#7A12F5] px-4 text-xs font-extrabold text-white shadow-sm hover:bg-[#8C38F7] transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex h-9 items-center gap-1 rounded-full bg-[#7A12F5] px-3 text-xs font-extrabold text-white shadow-sm hover:brightness-110 transition-all cursor-pointer whitespace-nowrap"
                 >
                   <SlidersHorizontal className="size-3.5" />
-                  <span>Admin Review</span>
+                  <span>Admin</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => openAmbassadorModal('apply')}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/12 px-3.5 text-xs font-extrabold text-[#D97706] dark:text-[#FDE68A] cursor-pointer whitespace-nowrap"
+                  className="inline-flex h-9 items-center gap-1 rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-3 text-xs font-extrabold text-[#F59E0B] cursor-pointer whitespace-nowrap"
                 >
                   <Clock className="size-3.5" />
-                  <span>Pending Review</span>
+                  <span>Pending</span>
                 </button>
               </>
             ) : (
               <button
                 type="button"
                 onClick={() => openAmbassadorModal('apply')}
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#7A12F5] px-4 text-xs font-extrabold text-white shadow-sm hover:bg-[#8C38F7] transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#7A12F5] to-[#8C38F7] px-4 text-xs font-extrabold text-white shadow-sm hover:brightness-110 transition-all cursor-pointer whitespace-nowrap"
               >
-                <Sparkles className="size-3.5" />
                 <span>Become an Ambassador</span>
                 <ArrowRight className="size-3.5" />
               </button>
@@ -587,33 +597,33 @@ function ProfileTab({ user, isLoading, showGuest }: TabStateProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2.5 text-xs">
-          <div className="rounded-xl border border-[var(--line)] bg-[var(--s2)] p-3">
-            <div className="text-[11px] font-semibold text-[var(--mut)]">Status</div>
+        <div className="grid grid-cols-3 divide-x divide-[var(--line)] border-t border-[var(--line)] bg-[var(--s2)]/60 text-xs">
+          <div className="p-3 sm:px-4">
+            <div className="text-[10px] font-semibold text-[var(--mut)]">Status</div>
             <div
               data-testid="profile-ambassador-status"
               className={cn(
-                'mt-0.5 font-extrabold',
+                'mt-0.5 font-extrabold truncate',
                 isApproved
-                  ? 'text-[#7A12F5] dark:text-[#C4B5FD]'
+                  ? 'text-[#7A12F5]'
                   : isPending
                     ? 'text-[#F59E0B]'
                     : 'text-[var(--tx)]',
               )}
             >
-              {isApproved ? 'Verified Ambassador' : isPending ? 'Pending Approval' : 'Not Applied'}
+              {isApproved ? 'Verified' : isPending ? 'Pending' : 'Not Applied'}
             </div>
           </div>
-          <div className="rounded-xl border border-[var(--line)] bg-[var(--s2)] p-3">
-            <div className="text-[11px] font-semibold text-[var(--mut)]">Cash Commission</div>
-            <div className="mt-0.5 font-extrabold tabular-nums text-[#2FBD8E]">
+          <div className="p-3 sm:px-4">
+            <div className="text-[10px] font-semibold text-[var(--mut)]">Cash Rate</div>
+            <div className="mt-0.5 font-extrabold tabular-nums text-[#10B981]">
               {isApproved ? `${ambassador.performance.commissionRatePct}% Active` : 'Up to 20%'}
             </div>
           </div>
-          <div className="rounded-xl border border-[var(--line)] bg-[var(--s2)] p-3">
-            <div className="text-[11px] font-semibold text-[var(--mut)]">Verification</div>
-            <div className="mt-0.5 font-extrabold text-[var(--tx)]">
-              {isApproved ? 'Purple Checkmark' : 'Unlocks on Approval'}
+          <div className="p-3 sm:px-4">
+            <div className="text-[10px] font-semibold text-[var(--mut)]">Badge</div>
+            <div className="mt-0.5 font-extrabold text-[var(--tx)] truncate">
+              {isApproved ? 'Purple Check' : 'On Approval'}
             </div>
           </div>
         </div>
