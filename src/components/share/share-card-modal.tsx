@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Check,
@@ -95,8 +95,9 @@ export function ShareCardModal({
   const [timeframe, setTimeframe] = useState<ShareCardTimeframe>('24h');
   const [unit, setUnit] = useState<ShareCardUnit>('usd');
   const [showRefCode, setShowRefCode] = useState(true);
-  const [busyAction, setBusyAction] = useState<'share' | 'copy' | 'save' | null>(null);
+  const [busyAction, setBusyAction] = useState<'share' | 'copy' | 'save' | 'x' | 'telegram' | null>(null);
   const [copiedImage, setCopiedImage] = useState(false);
+  const preparedCardRef = useRef<{ key: string; blob: Blob; file: File } | null>(null);
 
   // Sync active tab and custom override whenever modal opens
   useEffect(() => {
@@ -178,6 +179,49 @@ export function ShareCardModal({
     [shareOrigin, userInput, model, showRefCode],
   );
 
+  const cardRenderKey = `${variant}:${timeframe}:${unit}:${showRefCode ? '1' : '0'}:${model.headlineValue}:${model.deltaLabel}:${model.badgeLabel}:${userInput.handle}:${userInput.referralCode}`;
+
+  // Proactively pre-render the card PNG while the modal is open so tapping
+  // Post on X, Telegram, or Share invokes navigator.share({ files }) within
+  // the browser's synchronous user-gesture window (critical on iOS Safari/Chrome).
+  useEffect(() => {
+    if (!open || !hydrated) return;
+    let cancelled = false;
+    void renderShareCardToBlob({ user: userInput, model, showRefCode })
+      .then((blob) => {
+        if (cancelled) return;
+        const file = new File([blob], socialPayload.filename, { type: 'image/png' });
+        preparedCardRef.current = { key: cardRenderKey, blob, file };
+      })
+      .catch(() => {
+        // Fallback render will run on demand when user taps an action
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, hydrated, cardRenderKey, userInput, model, showRefCode, socialPayload.filename]);
+
+  const getPreparedCardAsset = async (): Promise<{ blob: Blob; file: File }> => {
+    const cached = preparedCardRef.current;
+    if (cached && cached.key === cardRenderKey) {
+      return { blob: cached.blob, file: cached.file };
+    }
+    const blob = await renderShareCardToBlob({ user: userInput, model, showRefCode });
+    const file = new File([blob], socialPayload.filename, { type: 'image/png' });
+    preparedCardRef.current = { key: cardRenderKey, blob, file };
+    return { blob, file };
+  };
+
+  const openExternalIntent = (href: string) => {
+    const link = document.createElement('a');
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
   const downloadBlob = (blob: Blob) => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -218,10 +262,37 @@ export function ShareCardModal({
     }
   };
 
+  const tryNativeFileShare = async (
+    file: File,
+    captionText: string,
+  ): Promise<'shared' | 'cancelled' | 'unsupported'> => {
+    if (
+      typeof navigator === 'undefined' ||
+      typeof navigator.share !== 'function' ||
+      typeof navigator.canShare !== 'function' ||
+      !navigator.canShare({ files: [file] })
+    ) {
+      return 'unsupported';
+    }
+    try {
+      await navigator.share({
+        title: socialPayload.title,
+        text: captionText,
+        files: [file],
+      });
+      return 'shared';
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return 'cancelled';
+      }
+      return 'unsupported';
+    }
+  };
+
   const handleSaveImage = async () => {
     setBusyAction('save');
     try {
-      const blob = await renderShareCardToBlob({ user: userInput, model, showRefCode });
+      const { blob } = await getPreparedCardAsset();
       downloadBlob(blob);
       toast.success('Share card saved as PNG');
     } catch {
@@ -234,7 +305,7 @@ export function ShareCardModal({
   const handleCopyImage = async () => {
     setBusyAction('copy');
     try {
-      const blob = await renderShareCardToBlob({ user: userInput, model, showRefCode });
+      const { blob } = await getPreparedCardAsset();
       const copiedMode = await writeImageAndTextToClipboard(blob, socialPayload.fullCaption);
       if (copiedMode === 'both') {
         setCopiedImage(true);
@@ -263,29 +334,14 @@ export function ShareCardModal({
   const handleNativeShare = async () => {
     setBusyAction('share');
     try {
-      const blob = await renderShareCardToBlob({ user: userInput, model, showRefCode });
-      const file = new File([blob], socialPayload.filename, { type: 'image/png' });
-
-      if (
-        typeof navigator !== 'undefined' &&
-        typeof navigator.share === 'function' &&
-        typeof navigator.canShare === 'function' &&
-        navigator.canShare({ files: [file] })
-      ) {
-        try {
-          await navigator.share({
-            title: socialPayload.title,
-            text: socialPayload.fullCaption,
-            files: [file],
-          });
-          toast.success('Share card & caption shared');
-          return;
-        } catch (err) {
-          if (err instanceof DOMException && err.name === 'AbortError') {
-            return;
-          }
-          // Fall through if platform rejected file sharing
-        }
+      const { blob, file } = await getPreparedCardAsset();
+      const nativeOutcome = await tryNativeFileShare(file, socialPayload.fullCaption);
+      if (nativeOutcome === 'shared') {
+        toast.success('Share card & caption shared');
+        return;
+      }
+      if (nativeOutcome === 'cancelled') {
+        return;
       }
 
       // Desktop / iframe fallback: attach PNG image + caption text together
@@ -313,18 +369,41 @@ export function ShareCardModal({
     }
   };
 
-  const handleSocialClick = (platform: 'X' | 'Telegram') => {
-    void (async () => {
-      try {
-        const blob = await renderShareCardToBlob({ user: userInput, model, showRefCode });
-        const copiedMode = await writeImageAndTextToClipboard(blob, socialPayload.fullCaption);
-        if (copiedMode !== 'none') {
-          toast.success(`Opening ${platform} — card preview linked & PNG ready to paste`);
-        }
-      } catch {
-        // Link navigation still proceeds with rich OG card preview
+  const handlePlatformShare = async (platform: 'x' | 'telegram') => {
+    setBusyAction(platform);
+    const label = platform === 'x' ? 'X' : 'Telegram';
+    const caption = platform === 'x' ? socialPayload.xCaption : socialPayload.telegramCaption;
+    const intentUrl = platform === 'x' ? socialPayload.xShareUrl : socialPayload.telegramShareUrl;
+
+    try {
+      const { blob, file } = await getPreparedCardAsset();
+
+      // Mobile / Web Share Level 2: hand the actual PNG image file + caption text
+      // directly into the OS share sheet so X or Telegram receives the card photo + text.
+      const nativeOutcome = await tryNativeFileShare(file, caption);
+      if (nativeOutcome === 'shared') {
+        toast.success(`Card image & text shared to ${label}`);
+        return;
       }
-    })();
+      if (nativeOutcome === 'cancelled') {
+        return;
+      }
+
+      // Desktop / browsers without file-share support: copy or download the PNG first
+      // while the tab still has focus, then open X / Telegram with the rich OG-image URL.
+      const copiedMode = await writeImageAndTextToClipboard(blob, caption);
+      if (copiedMode !== 'none') {
+        toast.success(`Card image copied — paste in ${label} to attach PNG`);
+      } else {
+        downloadBlob(blob);
+        toast.success(`Card PNG downloaded — attach in ${label}`);
+      }
+      openExternalIntent(intentUrl);
+    } catch {
+      openExternalIntent(intentUrl);
+    } finally {
+      setBusyAction(null);
+    }
   };
 
   const handleCopyShareLink = async () => {
@@ -648,29 +727,31 @@ export function ShareCardModal({
               </button>
             </div>
 
-            {/* Direct Social Media Share Strip (Post on X, Telegram, Copy Link — includes OG Card Image + Text) */}
+            {/* Direct Social Media Share Strip (Post on X, Telegram, Copy Link — attaches Card Image + Text) */}
             <div className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.05] p-2">
-              <a
-                href={socialPayload.xShareUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
                 data-testid="share-post-x-link"
-                onClick={() => handleSocialClick('X')}
-                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/16 transition-colors whitespace-nowrap"
+                data-share-url={socialPayload.xShareUrl}
+                aria-label="Share card image and text on X"
+                disabled={busyAction !== null}
+                onClick={() => void handlePlatformShare('x')}
+                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/16 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
               >
                 <span>Post on X</span>
-              </a>
-              <a
-                href={socialPayload.telegramShareUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              </button>
+              <button
+                type="button"
                 data-testid="share-telegram-link"
-                onClick={() => handleSocialClick('Telegram')}
-                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#229ED9]/25 px-3 text-xs font-bold text-[#7AD5FF] hover:bg-[#229ED9]/35 transition-colors whitespace-nowrap"
+                data-share-url={socialPayload.telegramShareUrl}
+                aria-label="Share card image and text on Telegram"
+                disabled={busyAction !== null}
+                onClick={() => void handlePlatformShare('telegram')}
+                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#229ED9]/25 px-3 text-xs font-bold text-[#7AD5FF] hover:bg-[#229ED9]/35 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
               >
                 <Send className="size-3.5" />
                 <span>Telegram</span>
-              </a>
+              </button>
               <button
                 type="button"
                 data-testid="share-copy-link-btn"

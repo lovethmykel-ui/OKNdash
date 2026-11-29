@@ -13,7 +13,12 @@ type RawSearchParams = Record<string, string | string[] | undefined>;
 
 async function resolveRequestOrigin(): Promise<string> {
   const h = await headers();
-  const host = h.get('x-forwarded-host') || h.get('host') || 'okn.network';
+  const host =
+    h.get('x-forwarded-host') ||
+    h.get('host') ||
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+    process.env.VERCEL_URL ||
+    'okn.network';
   const proto = h.get('x-forwarded-proto') || (host.startsWith('localhost') ? 'http' : 'https');
   return `${proto}://${host}`;
 }
@@ -42,10 +47,14 @@ export async function generateMetadata({
   const pageUrl = `${origin}/share${qs ? `?${qs}` : ''}`;
   const title = `OKNexus · ${snap.badgeLabel} (${snap.headlineValue})`;
   const description = snap.shareSummary;
+  const imageAlt = `${snap.handle} OKNexus ${snap.badgeLabel} Share Card`;
 
   return {
     title,
     description,
+    alternates: {
+      canonical: pageUrl,
+    },
     openGraph: {
       title,
       description,
@@ -55,9 +64,11 @@ export async function generateMetadata({
       images: [
         {
           url: ogImageUrl,
+          secureUrl: ogImageUrl.startsWith('https://') ? ogImageUrl : undefined,
+          type: 'image/png',
           width: 1200,
           height: 630,
-          alt: `${snap.handle} OKNexus ${snap.badgeLabel} Share Card`,
+          alt: imageAlt,
         },
       ],
     },
@@ -65,7 +76,12 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: [ogImageUrl],
+      images: [
+        {
+          url: ogImageUrl,
+          alt: imageAlt,
+        },
+      ],
     },
   };
 }

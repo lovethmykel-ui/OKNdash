@@ -201,6 +201,8 @@ export interface SocialSharePayload {
   title: string;
   caption: string;
   fullCaption: string;
+  xCaption: string;
+  telegramCaption: string;
   sharePageUrl: string;
   ogImageUrl: string;
   referralUrl: string;
@@ -233,16 +235,21 @@ export function buildSocialSharePayload(params: {
     : baseSummary.replace(/\s*Join with code\s+[^\s.]+\.?/i, '').trim() || baseSummary;
 
   const fullCaption = `${caption}\n${sharePageUrl}`;
+  const xText = `${caption} #OKNexus #OKN`;
+  const xCaption = `${xText}\n${sharePageUrl}`;
+  const telegramCaption = `${caption}\n${sharePageUrl}`;
   const title = `OKNexus · ${model.badgeLabel}`;
 
   return {
     title,
     caption,
     fullCaption,
+    xCaption,
+    telegramCaption,
     sharePageUrl,
     ogImageUrl,
     referralUrl,
-    xShareUrl: `https://twitter.com/intent/tweet?text=${encodeURIComponent(caption)}&url=${encodeURIComponent(sharePageUrl)}`,
+    xShareUrl: `https://twitter.com/intent/tweet?text=${encodeURIComponent(xText)}&url=${encodeURIComponent(sharePageUrl)}`,
     telegramShareUrl: `https://t.me/share/url?url=${encodeURIComponent(sharePageUrl)}&text=${encodeURIComponent(caption)}`,
     filename: `oknexus-${model.variant}-${model.timeframeLabel}.png`,
   };

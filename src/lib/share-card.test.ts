@@ -105,6 +105,10 @@ describe('share-card logic & ShareCardOverride', () => {
     assert.ok(payload.ogImageUrl.startsWith('https://okndash.vercel.app/api/share-card/image?'));
     assert.ok(payload.fullCaption.includes(model.shareSummary));
     assert.ok(payload.fullCaption.includes(payload.sharePageUrl));
+    assert.ok(payload.xCaption.includes('#OKNexus'));
+    assert.ok(payload.xCaption.includes(payload.sharePageUrl));
+    assert.ok(payload.telegramCaption.includes(model.shareSummary));
+    assert.ok(payload.telegramCaption.includes(payload.sharePageUrl));
     assert.ok(payload.xShareUrl.includes(encodeURIComponent(payload.sharePageUrl)));
     assert.ok(payload.telegramShareUrl.includes(encodeURIComponent(payload.sharePageUrl)));
     assert.equal(payload.filename, 'oknexus-portfolio-24h.png');
