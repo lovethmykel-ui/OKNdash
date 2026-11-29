@@ -5,17 +5,20 @@ import { Link } from '@/i18n/navigation';
 import {
   ArrowRight,
   ArrowUpRight,
+  BadgeCheck,
   Plus,
   RefreshCw,
   TrendingUp,
 } from 'lucide-react';
+import { openAmbassadorModal } from '@/lib/ambassador-store';
 import { cn } from '@/lib/utils';
 
-type SlideArtworkType = 'phone-toast' | 'trade-stack' | 'metal-card';
+type SlideArtworkType = 'ambassador-crest' | 'phone-toast' | 'trade-stack' | 'metal-card';
 
 interface Web3AdSlide {
   id: string;
-  href: string;
+  href?: string;
+  action?: 'open-ambassador';
   ariaLabel: string;
   headline: string;
   ctaLabel: string;
@@ -25,6 +28,16 @@ interface Web3AdSlide {
 }
 
 const AD_SLIDES: readonly Web3AdSlide[] = [
+  {
+    id: 'top-ambassador-program',
+    action: 'open-ambassador',
+    ariaLabel: 'Apply for the OKNexus Top Ambassador Program',
+    headline: 'OKNexus Top Ambassador. Earn up to 20% cash + $OKN.',
+    ctaLabel: 'Become Ambassador',
+    bgStyle: 'linear-gradient(135deg, #271061 0%, #170C3B 58%, #0B081A 100%)',
+    ctaBg: '#7A12F5',
+    artwork: 'ambassador-crest',
+  },
   {
     id: 'presale-stage-1',
     href: '/app/buy',
@@ -64,6 +77,65 @@ const PHONE_ACTIONS = [
 ] as const;
 
 const SPARK_BARS = [34, 48, 42, 62, 58, 76, 88, 100] as const;
+
+/** Slide 0 Artwork: Founding OKNexus Top Ambassador Crest + 20% Cash & $OKN Card */
+function AmbassadorCrestArtwork() {
+  return (
+    <>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute right-1 -top-4 size-[116px] rounded-full bg-[#7A12F5]/35 blur-2xl" />
+        <div className="absolute right-12 bottom-0 size-[68px] rounded-full bg-[#38BDF8]/20 blur-xl" />
+      </div>
+
+      <div aria-hidden="true" className="pointer-events-none relative z-10 w-[44%] shrink-0">
+        {/* Floating 20% Cash + Verified Stamp */}
+        <div className="absolute left-[2px] top-[0px] z-30 flex items-center gap-1 rounded-[8px] border border-[#C4B5FD]/50 bg-[#7A12F5] px-2 py-[3px] text-white shadow-[0_6px_16px_rgba(122,18,245,0.5)] rotate-[4deg]">
+          <BadgeCheck className="size-3 fill-white text-[#7A12F5]" />
+          <span className="text-[8px] font-black tracking-tight tabular-nums leading-none">
+            UP TO 20%
+          </span>
+        </div>
+
+        {/* Angled Founding Ambassador Obsidian Pass */}
+        <div
+          className="absolute right-[-4px] bottom-[-4px] z-20 h-[86px] w-[134px] -rotate-[6deg] overflow-hidden rounded-[13px] border border-[#A78BFA]/45 p-2.5 shadow-[0_14px_28px_rgba(0,0,0,0.55)]"
+          style={{
+            background:
+              'linear-gradient(135deg, #2D146B 0%, #150B33 52%, #0D0A1B 100%)',
+          }}
+        >
+          <div className="flex items-center justify-between">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/oknexus-logo-white.png"
+              alt="OKNexus"
+              className="size-4 object-contain"
+            />
+            <span className="text-[6.5px] font-extrabold uppercase tracking-wider text-[#C4B5FD]">
+              Founding
+            </span>
+          </div>
+
+          <div className="mt-2">
+            <div className="text-[6px] font-bold uppercase tracking-[0.14em] text-white/60">
+              Cash + $OKN + Status
+            </div>
+            <div className="mt-0.5 text-[13px] font-black tracking-tight text-[#34D399] tabular-nums leading-none">
+              20% + $OKN
+            </div>
+          </div>
+
+          <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-1">
+            <span className="text-[5.5px] font-bold uppercase tracking-[0.12em] text-white/60">
+              Weekly USDT
+            </span>
+            <span className="text-[6px] font-extrabold text-[#C4B5FD]">Verified</span>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
 
 /** Slide 1 Artwork: Cropped iPhone UI + Overlapping White Notification Toast */
 function PhoneToastArtwork() {
@@ -369,16 +441,11 @@ export function AnnouncementCarousel({ id = 'mobile-ann-carousel' }: { id?: stri
                 : `translate3d(-${activeSlide * 100}%, 0px, 0px)`,
           }}
         >
-          {AD_SLIDES.map((slide) => (
-            <div key={slide.id} className="w-full min-w-full shrink-0">
-              <Link
-                href={slide.href as never}
-                aria-label={slide.ariaLabel}
-                style={{ background: slide.bgStyle }}
-                className="group relative flex h-[124px] w-full items-stretch justify-between overflow-hidden px-4 py-3 text-white active:scale-[0.99] transition-transform"
-              >
+          {AD_SLIDES.map((slide) => {
+            const innerContent = (
+              <>
                 {/* Left Editorial Copy + Rounded Pill CTA */}
-                <div className="relative z-20 flex w-[54%] flex-col justify-between pr-1">
+                <div className="relative z-20 flex w-[56%] flex-col justify-between pr-1 text-left">
                   <h3 className="text-[13.5px] leading-[1.22] font-semibold tracking-[-0.015em] text-white">
                     {slide.headline}
                   </h3>
@@ -395,12 +462,39 @@ export function AnnouncementCarousel({ id = 'mobile-ann-carousel' }: { id?: stri
                 </div>
 
                 {/* Bespoke Right-Side Visual Silhouette per Slide */}
+                {slide.artwork === 'ambassador-crest' && <AmbassadorCrestArtwork />}
                 {slide.artwork === 'phone-toast' && <PhoneToastArtwork />}
                 {slide.artwork === 'trade-stack' && <TradeStackArtwork />}
                 {slide.artwork === 'metal-card' && <MetalVaultCardArtwork />}
-              </Link>
-            </div>
-          ))}
+              </>
+            );
+
+            return (
+              <div key={slide.id} className="w-full min-w-full shrink-0">
+                {slide.action === 'open-ambassador' ? (
+                  <button
+                    type="button"
+                    onClick={() => openAmbassadorModal('apply')}
+                    data-testid="slider-ambassador-announcement-btn"
+                    aria-label={slide.ariaLabel}
+                    style={{ background: slide.bgStyle }}
+                    className="group relative flex h-[124px] w-full items-stretch justify-between overflow-hidden px-4 py-3 text-white active:scale-[0.99] transition-transform cursor-pointer"
+                  >
+                    {innerContent}
+                  </button>
+                ) : (
+                  <Link
+                    href={(slide.href ?? '/app/portfolio') as never}
+                    aria-label={slide.ariaLabel}
+                    style={{ background: slide.bgStyle }}
+                    className="group relative flex h-[124px] w-full items-stretch justify-between overflow-hidden px-4 py-3 text-white active:scale-[0.99] transition-transform"
+                  >
+                    {innerContent}
+                  </Link>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 

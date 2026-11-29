@@ -10,25 +10,31 @@
 import { useState, useEffect, useMemo } from 'react';
 import {
   AlertTriangle,
+  ArrowRight,
   Award,
   Check,
   ChevronDown,
   ChevronUp,
+  Clock,
   Coins,
   Copy,
   RefreshCw,
   Search,
   Share2,
   ShieldCheck,
+  Sparkles,
   Users,
   Zap,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { Link } from '@/i18n/navigation';
 import { useReferral } from '@/lib/hooks/use-referral';
 import { useHydrated } from '@/lib/hooks/use-hydrated';
 import { OknWatermark } from '@/components/ui/okn-watermark';
 import { EyeToggleIcon, MaskedBalance } from '@/components/ui/masked-balance';
 import { openShareCard } from '@/components/share/share-card-modal';
+import { AmbassadorVerifiedBadge } from '@/components/ambassador/verified-badge';
+import { openAmbassadorModal, useAmbassadorState } from '@/lib/ambassador-store';
 import { toast } from 'sonner';
 
 interface InvitedFriendRow {
@@ -95,6 +101,9 @@ const PARTNER_PERKS = [
 export default function ReferralPage() {
   const hydrated = useHydrated();
   const referral = useReferral();
+  const ambassador = useAmbassadorState();
+  const isAmbassadorApproved = hydrated && ambassador.status === 'approved';
+  const isAmbassadorPending = hydrated && ambassador.status === 'pending';
   const [copied, setCopied] = useState(false);
   const [hideBalanceState, setHideBalanceState] = useState(false);
   const hideBalance = hydrated && hideBalanceState;
@@ -402,6 +411,71 @@ const DEFAULT_INVITED_FRIENDS: InvitedFriendRow[] = [
               </a>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* 1B. OKNexus Top Ambassador Program CTA Strip */}
+      <section className="rounded-[24px] border border-[#7A12F5]/30 bg-[var(--s1)] p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3.5 min-w-0">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#7A12F5]/15 text-[#7A12F5] dark:text-[#C4B5FD]">
+            {isAmbassadorApproved ? (
+              <AmbassadorVerifiedBadge size="md" />
+            ) : (
+              <Sparkles className="size-5" />
+            )}
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm sm:text-base font-extrabold text-[var(--tx)]">
+                OKNexus Top Ambassador Program
+              </h2>
+              {isAmbassadorApproved ? (
+                <span className="text-xs font-extrabold text-[#7A12F5] dark:text-[#C4B5FD]">
+                  · Verified ({ambassador.performance.commissionRatePct}% Cash)
+                </span>
+              ) : isAmbassadorPending ? (
+                <span className="text-xs font-extrabold text-[#F59E0B]">· Pending Review</span>
+              ) : (
+                <span className="text-xs font-bold text-[#2FBD8E]">· Up to 20% Cash + $OKN</span>
+              )}
+            </div>
+            <p className="mt-0.5 text-xs text-[var(--mut)] leading-relaxed">
+              Creator or community leader? Unlock up to 20% cash commissions, weekly stablecoin withdrawals, performance-based $OKN allocations, and a purple verified badge.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {isAmbassadorApproved ? (
+            <Link
+              href="/app/ambassador-lounge"
+              data-testid="referral-open-lounge-btn"
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#7A12F5] px-4 text-xs font-extrabold text-white shadow-sm hover:bg-[#8C38F7] transition-colors whitespace-nowrap"
+            >
+              <span>Ambassador Lounge</span>
+              <ArrowRight className="size-3.5" />
+            </Link>
+          ) : isAmbassadorPending ? (
+            <button
+              type="button"
+              onClick={() => openAmbassadorModal('apply')}
+              data-testid="referral-pending-ambassador-btn"
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/12 px-4 text-xs font-extrabold text-[#D97706] dark:text-[#FDE68A] hover:bg-[#F59E0B]/20 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Clock className="size-3.5" />
+              <span>Application Pending</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => openAmbassadorModal('apply')}
+              data-testid="referral-become-ambassador-btn"
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#7A12F5] px-4 text-xs font-extrabold text-white shadow-sm hover:bg-[#8C38F7] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+            >
+              <span>Become an Ambassador</span>
+              <ArrowRight className="size-3.5" />
+            </button>
+          )}
         </div>
       </section>
 

@@ -22,11 +22,13 @@ import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { routing, type Locale } from '@/i18n/routing';
 import { LocaleFlag } from '@/components/ui/locale-flag';
 import {
+  ArrowRight,
   AtSign,
   Bell,
   CalendarClock,
   Check,
   ChevronRight,
+  Clock,
   Copy,
   ExternalLink,
   FileText,
@@ -40,6 +42,8 @@ import {
   Share2,
   Shield,
   ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
   Sun,
   User,
   UserCircle,
@@ -50,6 +54,10 @@ import { useToast } from '@/components/ui/use-toast';
 import { AreaThemeSwitch, useTheme } from '@/components/layout/area-theme';
 import { TwoFactorCard } from '@/components/settings/two-factor-card';
 import { openShareCard } from '@/components/share/share-card-modal';
+import { AmbassadorVerifiedBadge } from '@/components/ambassador/verified-badge';
+import { openAmbassadorModal, useAmbassadorState } from '@/lib/ambassador-store';
+import { AMBASSADOR_TIER_CATALOG, formatCompactOkn } from '@/lib/ambassador';
+import { useHydrated } from '@/lib/hooks/use-hydrated';
 import { resetReferralBattlePopupForFreshLogin } from '@/lib/referral-battle-popup';
 import {
   useMe,
@@ -91,13 +99,17 @@ const DEFAULT_NOTIFS: NotificationPrefs = { taskAlerts: true, missionAlerts: tru
 
 export default function SettingsPage() {
   const t = useTranslations('dashboard.settings');
-  const { data, isLoading, isError } = useMe();
+  const hydrated = useHydrated();
+  const { data } = useMe();
+  const ambassador = useAmbassadorState();
+  const isAmbassadorApproved = hydrated && ambassador.status === 'approved';
+  const isAmbassadorPending = hydrated && ambassador.status === 'pending';
   const [activeTab, setActiveTab] = useState<SettingsTabKey>('profile');
 
-  const realUser = data?.user ?? null;
-  const devFallback = !isLoading && !realUser;
-  const user = realUser ?? (devFallback ? DEV_SEED_USER : null);
-  const showGuest = !isLoading && (!user || isError);
+  const realUser = hydrated ? (data?.user ?? null) : null;
+  const user = realUser ?? DEV_SEED_USER;
+  const showGuest = false;
+  const effectiveLoading = false;
 
   const displayName = user
     ? [user.firstName, user.lastName].filter(Boolean).join(' ') ||
@@ -185,13 +197,23 @@ export default function SettingsPage() {
                 ) : (
                   <span>{initials(user)}</span>
                 )}
+                {isAmbassadorApproved ? (
+                  <span className="absolute -right-1 -bottom-1">
+                    <AmbassadorVerifiedBadge variant="avatar-corner" size="sm" />
+                  </span>
+                ) : null}
               </div>
 
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="truncate text-base sm:text-lg md:text-xl font-extrabold tracking-tight text-[var(--tx)]">
-                    {displayName}
-                  </h2>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <h2 className="truncate text-base sm:text-lg md:text-xl font-extrabold tracking-tight text-[var(--tx)]">
+                      {displayName}
+                    </h2>
+                    {isAmbassadorApproved ? (
+                      <AmbassadorVerifiedBadge size="md" data-testid="profile-verified-checkmark" />
+                    ) : null}
+                  </div>
                   <button
                     type="button"
                     onClick={() => openShareCard('profile', 'button')}
@@ -202,6 +224,36 @@ export default function SettingsPage() {
                     <Share2 className="size-3" />
                     <span>Share card</span>
                   </button>
+                  {isAmbassadorApproved ? (
+                    <Link
+                      href="/app/ambassador-lounge"
+                      data-testid="profile-open-lounge-btn"
+                      className="inline-flex h-7 items-center gap-1 rounded-lg bg-[#7A12F5] px-2.5 text-[11px] font-extrabold text-white hover:bg-[#8C38F7] transition-colors whitespace-nowrap"
+                    >
+                      <span>Ambassador Lounge</span>
+                      <ArrowRight className="size-3" />
+                    </Link>
+                  ) : isAmbassadorPending ? (
+                    <button
+                      type="button"
+                      onClick={() => openAmbassadorModal('apply')}
+                      data-testid="profile-ambassador-pending-btn"
+                      className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#F59E0B]/40 bg-[#F59E0B]/12 px-2.5 text-[11px] font-extrabold text-[#D97706] dark:text-[#FDE68A] cursor-pointer whitespace-nowrap"
+                    >
+                      <Clock className="size-3" />
+                      <span>Ambassador Pending</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openAmbassadorModal('apply')}
+                      data-testid="profile-become-ambassador-btn"
+                      className="inline-flex h-7 items-center gap-1 rounded-lg bg-[#7A12F5] px-2.5 text-[11px] font-extrabold text-white hover:bg-[#8C38F7] transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <Sparkles className="size-3" />
+                      <span>Become an Ambassador</span>
+                    </button>
+                  )}
                 </div>
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--mut)] font-medium">
                   {user.username ? <span>@{user.username}</span> : null}
@@ -387,16 +439,16 @@ export default function SettingsPage() {
         {/* Right Active Section Content (lg:col-span-8) */}
         <div className="lg:col-span-8 space-y-5">
           {activeTab === 'profile' ? (
-            <ProfileTab user={user} isLoading={isLoading} showGuest={showGuest} />
+            <ProfileTab user={user} isLoading={effectiveLoading} showGuest={showGuest} />
           ) : null}
           {activeTab === 'email' ? (
-            <EmailTab user={user} isLoading={isLoading} showGuest={showGuest} />
+            <EmailTab user={user} isLoading={effectiveLoading} showGuest={showGuest} />
           ) : null}
           {activeTab === 'wallet' ? (
-            <WalletTab user={user} isLoading={isLoading} showGuest={showGuest} />
+            <WalletTab user={user} isLoading={effectiveLoading} showGuest={showGuest} />
           ) : null}
           {activeTab === 'security' ? (
-            <TwoFactorCard user={user} isLoading={isLoading} showGuest={showGuest} />
+            <TwoFactorCard user={user} isLoading={effectiveLoading} showGuest={showGuest} />
           ) : null}
           {activeTab === 'appearance' ? <AppearanceTab /> : null}
           {activeTab === 'session' ? <SessionTab /> : null}
@@ -419,6 +471,8 @@ function ProfileTab({ user, isLoading, showGuest }: TabStateProps) {
   const tToast = useTranslations('toasts.settings');
   const { toast } = useToast();
   const update = useUpdateProfile();
+  const hydrated = useHydrated();
+  const ambassador = useAmbassadorState();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [linkTgLoading, setLinkTgLoading] = useState(false);
@@ -463,8 +517,108 @@ function ProfileTab({ user, isLoading, showGuest }: TabStateProps) {
     );
   };
 
+  const isApproved = hydrated && ambassador.status === 'approved';
+  const isPending = hydrated && ambassador.status === 'pending';
+
   return (
     <div className="space-y-5">
+      {/* OKNexus Top Ambassador Program Card on Profile */}
+      <section
+        data-testid="profile-ambassador-card"
+        className="rounded-[24px] border border-[#7A12F5]/30 bg-[var(--s1)] p-5 sm:p-6 shadow-sm space-y-4"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--line)]">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-[var(--tx)]">
+                OKNexus Top Ambassador
+              </h2>
+              {isApproved ? <AmbassadorVerifiedBadge size="sm" /> : null}
+            </div>
+            <p className="text-xs sm:text-sm text-[var(--mut)]">
+              {isApproved
+                ? `${AMBASSADOR_TIER_CATALOG[ambassador.performance.tier].label} · ${ambassador.performance.commissionRatePct}% Cash + ${formatCompactOkn(ambassador.performance.oknAllocated)}`
+                : isPending
+                  ? 'Your application is pending admin review. Once approved, your purple verified checkmark and Ambassador Lounge unlock automatically.'
+                  : 'Earn up to 20% cash commissions, weekly stablecoin payouts, performance-based $OKN allocations, and verified creator status.'}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {isApproved ? (
+              <Link
+                href="/app/ambassador-lounge"
+                className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#7A12F5] px-4 text-xs font-extrabold text-white shadow-sm hover:bg-[#8C38F7] transition-colors whitespace-nowrap"
+              >
+                <span>Open Ambassador Lounge</span>
+                <ArrowRight className="size-3.5" />
+              </Link>
+            ) : isPending ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => openAmbassadorModal('admin')}
+                  data-testid="profile-review-admin-btn"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#7A12F5] px-4 text-xs font-extrabold text-white shadow-sm hover:bg-[#8C38F7] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <SlidersHorizontal className="size-3.5" />
+                  <span>Admin Review</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAmbassadorModal('apply')}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/12 px-3.5 text-xs font-extrabold text-[#D97706] dark:text-[#FDE68A] cursor-pointer whitespace-nowrap"
+                >
+                  <Clock className="size-3.5" />
+                  <span>Pending Review</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openAmbassadorModal('apply')}
+                className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#7A12F5] px-4 text-xs font-extrabold text-white shadow-sm hover:bg-[#8C38F7] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Sparkles className="size-3.5" />
+                <span>Become an Ambassador</span>
+                <ArrowRight className="size-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2.5 text-xs">
+          <div className="rounded-xl border border-[var(--line)] bg-[var(--s2)] p-3">
+            <div className="text-[11px] font-semibold text-[var(--mut)]">Status</div>
+            <div
+              data-testid="profile-ambassador-status"
+              className={cn(
+                'mt-0.5 font-extrabold',
+                isApproved
+                  ? 'text-[#7A12F5] dark:text-[#C4B5FD]'
+                  : isPending
+                    ? 'text-[#F59E0B]'
+                    : 'text-[var(--tx)]',
+              )}
+            >
+              {isApproved ? 'Verified Ambassador' : isPending ? 'Pending Approval' : 'Not Applied'}
+            </div>
+          </div>
+          <div className="rounded-xl border border-[var(--line)] bg-[var(--s2)] p-3">
+            <div className="text-[11px] font-semibold text-[var(--mut)]">Cash Commission</div>
+            <div className="mt-0.5 font-extrabold tabular-nums text-[#2FBD8E]">
+              {isApproved ? `${ambassador.performance.commissionRatePct}% Active` : 'Up to 20%'}
+            </div>
+          </div>
+          <div className="rounded-xl border border-[var(--line)] bg-[var(--s2)] p-3">
+            <div className="text-[11px] font-semibold text-[var(--mut)]">Verification</div>
+            <div className="mt-0.5 font-extrabold text-[var(--tx)]">
+              {isApproved ? 'Purple Checkmark' : 'Unlocks on Approval'}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Display Name Form Card */}
       <section className="rounded-[24px] border border-[var(--line)] bg-[var(--s1)] p-5 sm:p-6 shadow-sm space-y-5">
         <div className="pb-4 border-b border-[var(--line)]">

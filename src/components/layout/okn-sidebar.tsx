@@ -21,6 +21,7 @@ import {
   Activity,
   ArrowLeftRight,
   ArrowRight,
+  BadgeCheck,
   BarChart3,
   Bot,
   Gift,
@@ -65,6 +66,8 @@ import { Link, usePathname } from '@/i18n/navigation';
 import { appOrigin, adminOrigin, bareAppHref } from '@/lib/domains';
 import { ModerationQueueBadge } from '@/components/admin/queue-badge';
 import { useHydrated } from '@/lib/hooks/use-hydrated';
+import { useAmbassadorState } from '@/lib/ambassador-store';
+import { AmbassadorVerifiedBadge } from '@/components/ambassador/verified-badge';
 import { cn } from '@/lib/utils';
 
 export interface OknNavItem {
@@ -77,6 +80,7 @@ const ICONS: Record<string, LucideIcon> = {
   '/app': Home,
   '/app/portfolio': PieChart,
   '/app/leaderboard': Trophy,
+  '/app/ambassador-lounge': BadgeCheck,
   '/app/missions': Target,
   '/app/tasks': ListTodo,
   '/app/claim': Gift,
@@ -126,6 +130,7 @@ export function OknSidebar({ area, navItems, isAdmin, roleLabel }: OknSidebarPro
   const t = useTranslations('dashboard');
   const pathname = usePathname();
   const hydrated = useHydrated();
+  const ambassador = useAmbassadorState();
   const [query, setQuery] = useState('');
   const [searchArmed, setSearchArmed] = useState(false);
   const [compactViewport, setCompactViewport] = useState(false);
@@ -169,9 +174,18 @@ export function OknSidebar({ area, navItems, isAdmin, roleLabel }: OknSidebarPro
   // Close the mobile slide-out sheet after any nav action.
   const closeMobile = () => setOpenMobile(false);
 
+  const isApprovedAmbassador = area === 'app' && hydrated && ambassador.status === 'approved';
+  const effectiveNavItems: OknNavItem[] = isApprovedAmbassador
+    ? navItems.flatMap((item) =>
+        item.href === '/app/leaderboard'
+          ? [item, { href: '/app/ambassador-lounge', label: 'Ambassador Lounge' }]
+          : [item],
+      )
+    : [...navItems];
+
   const filtered = query
-    ? navItems.filter((i) => resolveLabel(i).toLowerCase().includes(query.trim().toLowerCase()))
-    : navItems;
+    ? effectiveNavItems.filter((i) => resolveLabel(i).toLowerCase().includes(query.trim().toLowerCase()))
+    : effectiveNavItems;
 
   return (
     <Sidebar variant="sidebar" collapsible="icon" className="border-r border-[var(--line)] bg-[var(--s1)]">
@@ -313,6 +327,9 @@ export function OknSidebar({ area, navItems, isAdmin, roleLabel }: OknSidebarPro
                         >
                           {label}
                         </span>
+                        {item.href === '/app/ambassador-lounge' && !isActive ? (
+                          <AmbassadorVerifiedBadge size="xs" />
+                        ) : null}
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>

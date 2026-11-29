@@ -16,7 +16,9 @@ import { AreaThemeSwitch, useDarkClass } from '@/components/layout/area-theme';
 import { SocialIconRow } from '@/components/landing/social-sidebar';
 import { useMe } from '@/lib/hooks/use-me';
 import { useHydrated } from '@/lib/hooks/use-hydrated';
-import { LogOut, Settings, Users, Wallet } from 'lucide-react';
+import { useAmbassadorState } from '@/lib/ambassador-store';
+import { AmbassadorVerifiedBadge } from '@/components/ambassador/verified-badge';
+import { BadgeCheck, LogOut, Settings, Users, Wallet } from 'lucide-react';
 import type { MeUser } from '@/lib/api/client';
 import { cn } from '@/lib/utils';
 import { Link } from '@/i18n/navigation';
@@ -57,6 +59,8 @@ export function UserMenu() {
   const tSocial = useTranslations('socialSidebar');
   const hydrated = useHydrated();
   const { data } = useMe();
+  const ambassador = useAmbassadorState();
+  const isApprovedAmbassador = hydrated && ambassador.status === 'approved';
   const darkClass = useDarkClass();
   const realUser = hydrated ? (data?.user ?? null) : null;
   const user = realUser ?? DEV_PLACEHOLDER_USER;
@@ -139,7 +143,7 @@ export function UserMenu() {
         onClick={() => setOpen((prev) => !prev)}
         aria-label={t('openMenu')}
         aria-expanded={open}
-        className="group flex size-9 md:size-10 shrink-0 items-center justify-center rounded-full bg-[#7A12F5] text-white font-extrabold text-xs md:text-sm shadow-[0_0_12px_rgba(122,18,245,0.45)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+        className="relative group flex size-9 md:size-10 shrink-0 items-center justify-center rounded-full bg-[#7A12F5] text-white font-extrabold text-xs md:text-sm shadow-[0_0_12px_rgba(122,18,245,0.45)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
       >
         {user.photoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -147,6 +151,11 @@ export function UserMenu() {
         ) : (
           <span>{initialsOf(user)}</span>
         )}
+        {isApprovedAmbassador ? (
+          <span className="absolute -right-0.5 -bottom-0.5">
+            <AmbassadorVerifiedBadge variant="avatar-corner" size="xs" />
+          </span>
+        ) : null}
       </button>
 
       {open && (
@@ -168,7 +177,10 @@ export function UserMenu() {
               )}
             </div>
             <div className="grid flex-1 text-left leading-tight min-w-0">
-              <span className="truncate text-sm font-extrabold text-[var(--tx)]">{displayName}</span>
+              <div className="flex items-center gap-1 min-w-0">
+                <span className="truncate text-sm font-extrabold text-[var(--tx)]">{displayName}</span>
+                {isApprovedAmbassador ? <AmbassadorVerifiedBadge size="xs" /> : null}
+              </div>
               <span className="truncate text-xs font-medium text-[var(--mut)]">{subLine}</span>
             </div>
           </div>
@@ -200,6 +212,16 @@ export function UserMenu() {
               <Users className="size-4 text-[#09B4FF]" />
               <span>{t('referral')}</span>
             </Link>
+            {isApprovedAmbassador ? (
+              <Link
+                href="/app/ambassador-lounge"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[#7A12F5] dark:text-[#C4B5FD] hover:bg-[var(--s2)] transition-colors"
+              >
+                <BadgeCheck className="size-4" />
+                <span>Ambassador Lounge</span>
+              </Link>
+            ) : null}
           </div>
 
           <div className="my-1.5 h-px bg-[var(--line)]" />

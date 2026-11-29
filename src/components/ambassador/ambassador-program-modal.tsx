@@ -1,0 +1,1049 @@
+'use client';
+
+/**
+ * components/ambassador/ambassador-program-modal.tsx
+ *
+ * Unified modal for:
+ *  1. Ambassador Program Onboarding:
+ *       Step 1: Full Program Vision, 3-Pillar Advantage, All 9 Rewards, & Scroll-Gated Terms and Conditions
+ *       Step 2: Creator Application Form (Social profiles, Telegram/WhatsApp/Discord community links, email, pitch)
+ *       Step 3: Pending Application Confirmation
+ *  2. Program Admin Review Console:
+ *       Automated program totals, anti-fraud risk screening, personalized tier/commission/$OKN offer composer,
+ *       and one-click Approve (unlocks Purple Verification Checkmark + Ambassador Lounge menu) or Reject.
+ */
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  AlertTriangle,
+  ArrowDown,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Globe,
+  Mail,
+  MessageCircle,
+  Send,
+  ShieldAlert,
+  ShieldCheck,
+  SlidersHorizontal,
+  Users,
+  X,
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { Link } from '@/i18n/navigation';
+import { useMe } from '@/lib/hooks/use-me';
+import {
+  AMBASSADOR_REWARDS_LIST,
+  AMBASSADOR_TERMS_SECTIONS,
+  AMBASSADOR_THREE_PILLARS,
+  AMBASSADOR_TIER_CATALOG,
+  FOUNDING_SLOTS_FILLED,
+  FOUNDING_SLOTS_TOTAL,
+  calculateProgramAdminTotals,
+  formatCompactOkn,
+  formatUsd,
+  validateAmbassadorApplication,
+  type AmbassadorApplication,
+  type AmbassadorApplicationInput,
+  type AmbassadorTier,
+} from '@/lib/ambassador';
+import {
+  approveAmbassadorApplication,
+  rejectAmbassadorApplication,
+  submitAmbassadorApplication,
+  subscribeAmbassadorModal,
+  useAmbassadorState,
+  type AmbassadorModalMode,
+} from '@/lib/ambassador-store';
+import { AmbassadorVerifiedBadge } from './verified-badge';
+import { cn } from '@/lib/utils';
+
+type OnboardingStep = 'terms' | 'form' | 'submitted';
+
+const INITIAL_FORM: AmbassadorApplicationInput = {
+  fullName: '',
+  email: '',
+  xUrl: '',
+  youtubeOrTiktokUrl: '',
+  telegramUrl: '',
+  discordUrl: '',
+  whatsappUrl: '',
+  audienceReach: '25K – 100K',
+  message: '',
+};
+
+export function AmbassadorProgramModal() {
+  const { data: meData } = useMe();
+  const ambassador = useAmbassadorState();
+
+  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<AmbassadorModalMode>('apply');
+  const [step, setStep] = useState<OnboardingStep>('terms');
+
+  // Scroll-to-end terms gate state
+  const termsScrollRef = useRef<HTMLDivElement | null>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [hasReachedTermsEnd, setHasReachedTermsEnd] = useState(false);
+
+  // Application form state
+  const [form, setForm] = useState<AmbassadorApplicationInput>(INITIAL_FORM);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Admin offer draft state keyed by application id
+  const [offerDrafts, setOfferDrafts] = useState<
+    Record<string, { tier: AmbassadorTier; rate: number; okn: number; note: string }>
+  >({});
+
+  const user = meData?.user;
+
+  useEffect(() => {
+    return subscribeAmbassadorModal((requestedMode) => {
+      setMode(requestedMode);
+      setErrors({});
+      if (requestedMode === 'apply') {
+        if (ambassador.status === 'pending') {
+          setStep('submitted');
+        } else {
+          setStep('terms');
+          setScrollProgress(0);
+          setHasReachedTermsEnd(false);
+        }
+        setForm((prev) => ({
+          ...prev,
+          fullName:
+            prev.fullName ||
+            [user?.firstName, user?.lastName].filter(Boolean).join(' ') ||
+            user?.username ||
+            'Alex Morgan',
+          email: prev.email || user?.email || 'alex.morgan@example.com',
+        }));
+      }
+      setOpen(true);
+    });
+  }, [ambassador.status, user?.firstName, user?.lastName, user?.username, user?.email]);
+
+  // Close on Escape
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  const handleTermsScroll = () => {
+    const el = termsScrollRef.current;
+    if (!el) return;
+    const maxScroll = Math.max(1, el.scrollHeight - el.clientHeight);
+    const ratio = Math.min(1, Math.max(0, el.scrollTop / maxScroll));
+    setScrollProgress(Math.round(ratio * 100));
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 28) {
+      setHasReachedTermsEnd(true);
+      setScrollProgress(100);
+    }
+  };
+
+  const handleAcceptTerms = () => {
+    if (!hasReachedTermsEnd) return;
+    setStep('form');
+  };
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const validation = validateAmbassadorApplication(form);
+    if (!validation.valid) {
+      setErrors(validation.errors);
+      toast.error('Please review the highlighted fields before submitting.');
+      return;
+    }
+
+    setErrors({});
+    submitAmbassadorApplication(form, {
+      userId: user?.id ?? '00000000-0000-0000-0000-000000000000',
+      handle: user?.username ? `@${user.username}` : '@okndev',
+    });
+    setStep('submitted');
+    toast.success('Ambassador application submitted! Your profile now shows Pending Review.');
+  };
+
+  const adminTotals = useMemo(
+    () => calculateProgramAdminTotals(ambassador.applications, ambassador.leaderboard),
+    [ambassador.applications, ambassador.leaderboard],
+  );
+
+  const getDraft = (app: AmbassadorApplication) =>
+    offerDrafts[app.id] ?? {
+      tier: app.tier,
+      rate: app.commissionRatePct,
+      okn: app.oknAllocation,
+      note: app.adminNote ?? '',
+    };
+
+  const updateDraft = (
+    app: AmbassadorApplication,
+    patch: Partial<{ tier: AmbassadorTier; rate: number; okn: number; note: string }>,
+  ) => {
+    const current = getDraft(app);
+    setOfferDrafts((prev) => ({
+      ...prev,
+      [app.id]: { ...current, ...patch },
+    }));
+  };
+
+  const handleApprove = (app: AmbassadorApplication) => {
+    const draft = getDraft(app);
+    approveAmbassadorApplication(app.id, {
+      tier: draft.tier,
+      commissionRatePct: draft.rate,
+      oknAllocation: draft.okn,
+      adminNote: draft.note,
+    });
+    toast.success(
+      app.isCurrentUser
+        ? 'Approved! Your Purple Verification Checkmark and Ambassador Lounge are now unlocked.'
+        : `Approved ${app.fullName} as ${AMBASSADOR_TIER_CATALOG[draft.tier].label}.`,
+    );
+  };
+
+  const handleReject = (app: AmbassadorApplication) => {
+    rejectAmbassadorApplication(app.id);
+    toast.info(`Marked ${app.fullName}'s application as declined.`);
+  };
+
+  const remainingFoundingSlots = Math.max(0, FOUNDING_SLOTS_TOTAL - FOUNDING_SLOTS_FILLED);
+
+  return (
+    <AnimatePresence>
+      {open ? (
+        <div
+          className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center p-0 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ambassador-modal-title"
+          data-testid="ambassador-program-modal"
+        >
+          {/* Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+          />
+
+          {/* Modal Shell */}
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 18, scale: 0.98 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-10 flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[26px] sm:rounded-[26px] border border-[var(--line)] bg-[var(--s1)] text-[var(--tx)] shadow-2xl"
+          >
+            {/* Top Header */}
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] px-5 py-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <AmbassadorVerifiedBadge size="sm" />
+                  <h2
+                    id="ambassador-modal-title"
+                    className="truncate text-base sm:text-lg font-extrabold tracking-tight text-[var(--tx)]"
+                  >
+                    {mode === 'admin'
+                      ? 'Ambassador Program Admin'
+                      : step === 'terms'
+                        ? 'OKNexus Top Ambassador Program'
+                        : step === 'form'
+                          ? 'Ambassador Application'
+                          : 'Application Under Review'}
+                  </h2>
+                </div>
+                <p className="mt-0.5 text-xs text-[var(--mut)]">
+                  {mode === 'admin'
+                    ? 'Automated payouts, anti-fraud screening & personalized partner offers'
+                    : step === 'terms'
+                      ? `Founding cohort · ${remainingFoundingSlots} of ${FOUNDING_SLOTS_TOTAL} slots open`
+                      : step === 'form'
+                        ? 'Share your social profiles, community channels, and growth plan'
+                        : 'Pending admin verification for purple checkmark & Ambassador Lounge access'}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                {/* Clean mode switcher between Applicant & Admin Review */}
+                <div className="hidden sm:flex items-center rounded-xl border border-[var(--line)] bg-[var(--s2)] p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setMode('apply')}
+                    className={cn(
+                      'rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap',
+                      mode === 'apply'
+                        ? 'bg-[#7A12F5] text-white'
+                        : 'text-[var(--mut)] hover:text-[var(--tx)]',
+                    )}
+                  >
+                    Program
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMode('admin')}
+                    data-testid="ambassador-modal-admin-tab"
+                    className={cn(
+                      'rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap',
+                      mode === 'admin'
+                        ? 'bg-[#7A12F5] text-white'
+                        : 'text-[var(--mut)] hover:text-[var(--tx)]',
+                    )}
+                  >
+                    Admin ({adminTotals.pendingApplications})
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Close modal"
+                  className="flex size-9 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--s2)] text-[var(--mut)] hover:text-[var(--tx)] transition-colors cursor-pointer"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Mobile Mode Switcher */}
+            <div className="flex sm:hidden items-center gap-1 border-b border-[var(--line)] bg-[var(--s2)]/60 px-5 py-2">
+              <button
+                type="button"
+                onClick={() => setMode('apply')}
+                className={cn(
+                  'flex-1 rounded-lg py-1.5 text-xs font-bold transition-colors cursor-pointer',
+                  mode === 'apply'
+                    ? 'bg-[#7A12F5] text-white'
+                    : 'text-[var(--mut)] hover:text-[var(--tx)]',
+                )}
+              >
+                Ambassador Program
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('admin')}
+                className={cn(
+                  'flex-1 rounded-lg py-1.5 text-xs font-bold transition-colors cursor-pointer',
+                  mode === 'admin'
+                    ? 'bg-[#7A12F5] text-white'
+                    : 'text-[var(--mut)] hover:text-[var(--tx)]',
+                )}
+              >
+                Admin Review ({adminTotals.pendingApplications})
+              </button>
+            </div>
+
+            {/* ==================== MODE 1: APPLY (T&C -> FORM -> SUBMITTED) ==================== */}
+            {mode === 'apply' && step === 'terms' ? (
+              <>
+                {/* Reading Progress Bar */}
+                <div className="h-1 w-full bg-[var(--s2)]">
+                  <div
+                    className="h-full bg-[#7A12F5] transition-all duration-150"
+                    style={{ width: `${scrollProgress}%` }}
+                  />
+                </div>
+
+                <div
+                  ref={termsScrollRef}
+                  onScroll={handleTermsScroll}
+                  data-testid="ambassador-terms-scroll"
+                  className="flex-1 overflow-y-auto px-5 py-5 space-y-6"
+                >
+                  {/* Hero Statement */}
+                  <div className="rounded-2xl bg-gradient-to-br from-[#23124A] via-[#171133] to-[#0D0F18] p-5 text-white border border-[#7A12F5]/30">
+                    <p className="text-[11px] font-bold tracking-[0.14em] text-[#C4B5FD] uppercase">
+                      OKNexus Top Ambassador
+                    </p>
+                    <h3 className="mt-1.5 text-xl sm:text-2xl font-extrabold tracking-tight leading-tight text-balance">
+                      You create the impact. You keep the rewards.
+                    </h3>
+                    <p className="mt-2 text-xs sm:text-sm leading-relaxed text-white/80">
+                      We are not looking for people to simply post about $OKN. We are building
+                      long-term partnerships with creators and community leaders who shape the
+                      growth of the OKNexus ecosystem.
+                    </p>
+                  </div>
+
+                  {/* The 3-Pillar Competitive Advantage */}
+                  <div className="space-y-2.5">
+                    <h4 className="text-xs font-extrabold tracking-wider text-[var(--mut)] uppercase">
+                      Why Creators Choose OKNexus
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      {AMBASSADOR_THREE_PILLARS.map((pillar) => (
+                        <div
+                          key={pillar.key}
+                          className="rounded-xl border border-[var(--line)] bg-[var(--s2)] p-3.5"
+                        >
+                          <div className="text-xs font-black tracking-wider text-[#7A12F5] dark:text-[#C4B5FD]">
+                            {pillar.label}
+                          </div>
+                          <div className="mt-1 text-sm font-extrabold text-[var(--tx)]">
+                            {pillar.headline}
+                          </div>
+                          <p className="mt-1 text-xs leading-relaxed text-[var(--mut)]">
+                            {pillar.detail}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* All 9 Rewards Included */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-sm font-extrabold text-[var(--tx)]">
+                        Your Rewards Include
+                      </h4>
+                      <span className="text-xs font-semibold text-[var(--mut)] tabular-nums">
+                        9 Partner Benefits
+                      </span>
+                    </div>
+                    <ul className="space-y-2">
+                      {AMBASSADOR_REWARDS_LIST.map((reward) => (
+                        <li
+                          key={reward}
+                          className="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--tx)]"
+                        >
+                          <span className="mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-full bg-[#7A12F5]/15 text-[#7A12F5] dark:text-[#C4B5FD]">
+                            <Check className="size-3 stroke-[2.8]" />
+                          </span>
+                          <span className="leading-snug">{reward}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Founding Offer & Transparency Promise */}
+                  <div className="rounded-xl border border-[var(--line)] bg-[var(--s2)] p-4 space-y-1.5">
+                    <div className="text-xs font-extrabold text-[var(--tx)]">
+                      Your influence has value.
+                    </div>
+                    <p className="text-xs leading-relaxed text-[var(--mut)]">
+                      With OKNexus, that value translates into real cash earnings today and
+                      additional $OKN rewards for the growth you help create. Every approved
+                      ambassador sees exactly what they generated, what they earned, what is
+                      pending, what is available to withdraw, how many $OKN are allocated, and
+                      what unlocks their next reward.
+                    </p>
+                  </div>
+
+                  {/* Terms & Conditions Sections */}
+                  <div className="space-y-3 pt-1">
+                    <h4 className="text-sm font-extrabold text-[var(--tx)]">
+                      Program Terms &amp; Conditions
+                    </h4>
+                    <div className="divide-y divide-[var(--line)] rounded-2xl border border-[var(--line)] bg-[var(--s2)]/60">
+                      {AMBASSADOR_TERMS_SECTIONS.map((sec) => (
+                        <div key={sec.number} className="p-4 space-y-1">
+                          <div className="text-xs sm:text-sm font-extrabold text-[var(--tx)]">
+                            {sec.number}. {sec.title}
+                          </div>
+                          <p className="text-xs leading-relaxed text-[var(--mut)]">{sec.body}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Bottom sentinel confirmation */}
+                  <div className="rounded-xl border border-[#7A12F5]/30 bg-[#7A12F5]/10 px-4 py-3 text-xs font-semibold text-[var(--tx)] flex items-center gap-2.5">
+                    <ShieldCheck className="size-4 shrink-0 text-[#7A12F5] dark:text-[#C4B5FD]" />
+                    <span>
+                      End of OKNexus Top Ambassador Program Terms. Click Accept below to proceed to
+                      your application.
+                    </span>
+                  </div>
+                </div>
+
+                {/* Sticky Scroll-Gated Footer */}
+                <div className="border-t border-[var(--line)] bg-[var(--s1)] px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[var(--mut)]">
+                    {hasReachedTermsEnd ? (
+                      <>
+                        <CheckCircle2 className="size-4 text-[#2FBD8E] shrink-0" />
+                        <span className="text-[var(--tx)]">
+                          Terms reviewed — ready to accept
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <ArrowDown className="size-3.5 text-[#7A12F5] dark:text-[#C4B5FD] shrink-0" />
+                        <span>Scroll to the end of terms to unlock Accept ({scrollProgress}%)</span>
+                      </>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={!hasReachedTermsEnd}
+                    onClick={handleAcceptTerms}
+                    data-testid="ambassador-accept-terms-btn"
+                    className={cn(
+                      'inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-xs sm:text-sm font-extrabold transition-all whitespace-nowrap shrink-0',
+                      hasReachedTermsEnd
+                        ? 'bg-[#7A12F5] text-white shadow-[0_6px_18px_rgba(122,18,245,0.4)] hover:bg-[#8C38F7] cursor-pointer active:scale-[0.98]'
+                        : 'bg-[var(--s2)] text-[var(--mut)] border border-[var(--line)] cursor-not-allowed opacity-60',
+                    )}
+                  >
+                    <span>Accept Terms &amp; Continue</span>
+                    <ArrowRight className="size-4" />
+                  </button>
+                </div>
+              </>
+            ) : null}
+
+            {/* ==================== STEP 2: APPLICATION FORM ==================== */}
+            {mode === 'apply' && step === 'form' ? (
+              <form onSubmit={handleFormSubmit} className="flex flex-1 flex-col overflow-hidden">
+                <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
+                  {/* Name + Email */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="space-y-1.5">
+                      <label htmlFor="amb-full-name" className="block text-xs font-bold text-[var(--tx)]">
+                        Name or Creator Alias *
+                      </label>
+                      <input
+                        id="amb-full-name"
+                        type="text"
+                        value={form.fullName}
+                        onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                        placeholder="e.g. Alex Morgan"
+                        className="h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--s2)] px-3.5 text-sm font-medium text-[var(--tx)] outline-none focus:border-[#7A12F5]"
+                      />
+                      {errors.fullName ? (
+                        <p className="text-[11px] font-semibold text-rose-500">{errors.fullName}</p>
+                      ) : null}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label htmlFor="amb-email" className="block text-xs font-bold text-[var(--tx)]">
+                        Contact Email *
+                      </label>
+                      <div className="relative">
+                        <Mail className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[var(--mut)]" />
+                        <input
+                          id="amb-email"
+                          type="email"
+                          value={form.email}
+                          onChange={(e) => setForm({ ...form, email: e.target.value })}
+                          placeholder="you@domain.com"
+                          className="h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--s2)] pr-3.5 pl-10 text-sm font-medium text-[var(--tx)] outline-none focus:border-[#7A12F5]"
+                        />
+                      </div>
+                      {errors.email ? (
+                        <p className="text-[11px] font-semibold text-rose-500">{errors.email}</p>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  {/* Audience Reach */}
+                  <div className="space-y-1.5">
+                    <label htmlFor="amb-reach" className="block text-xs font-bold text-[var(--tx)]">
+                      Combined Audience &amp; Community Reach
+                    </label>
+                    <select
+                      id="amb-reach"
+                      value={form.audienceReach}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          audienceReach: e.target.value as AmbassadorApplicationInput['audienceReach'],
+                        })
+                      }
+                      className="h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--s2)] px-3.5 text-sm font-semibold text-[var(--tx)] outline-none focus:border-[#7A12F5]"
+                    >
+                      <option value="< 5K">Under 5,000 members / followers</option>
+                      <option value="5K – 25K">5,000 – 25,000 members / followers</option>
+                      <option value="25K – 100K">25,000 – 100,000 members / followers</option>
+                      <option value="100K+">100,000+ members / followers (Founding Priority)</option>
+                    </select>
+                  </div>
+
+                  {/* Social Media Profile Links */}
+                  <div className="space-y-2.5 pt-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-extrabold text-[var(--tx)]">
+                        Social Media &amp; Community Links
+                      </span>
+                      <span className="text-[11px] text-[var(--mut)]">At least one required</span>
+                    </div>
+
+                    {errors.links ? (
+                      <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-500">
+                        {errors.links}
+                      </div>
+                    ) : null}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label htmlFor="amb-x-url" className="block text-[11px] font-bold text-[var(--mut)]">
+                          X (Twitter) Profile
+                        </label>
+                        <input
+                          id="amb-x-url"
+                          type="text"
+                          value={form.xUrl}
+                          onChange={(e) => setForm({ ...form, xUrl: e.target.value })}
+                          placeholder="https://x.com/yourhandle"
+                          className="h-10 w-full rounded-xl border border-[var(--line)] bg-[var(--s2)] px-3 text-xs font-medium text-[var(--tx)] outline-none focus:border-[#7A12F5]"
+                        />
+                        {errors.xUrl ? (
+                          <p className="text-[11px] text-rose-500">{errors.xUrl}</p>
+                        ) : null}
+                      </div>
+
+                      <div className="space-y-1">
+                        <label htmlFor="amb-video-url" className="block text-[11px] font-bold text-[var(--mut)]">
+                          YouTube / TikTok / Instagram
+                        </label>
+                        <input
+                          id="amb-video-url"
+                          type="text"
+                          value={form.youtubeOrTiktokUrl}
+                          onChange={(e) => setForm({ ...form, youtubeOrTiktokUrl: e.target.value })}
+                          placeholder="https://youtube.com/@channel"
+                          className="h-10 w-full rounded-xl border border-[var(--line)] bg-[var(--s2)] px-3 text-xs font-medium text-[var(--tx)] outline-none focus:border-[#7A12F5]"
+                        />
+                        {errors.youtubeOrTiktokUrl ? (
+                          <p className="text-[11px] text-rose-500">{errors.youtubeOrTiktokUrl}</p>
+                        ) : null}
+                      </div>
+
+                      <div className="space-y-1">
+                        <label htmlFor="amb-telegram-url" className="block text-[11px] font-bold text-[var(--mut)]">
+                          Telegram Channel / Group
+                        </label>
+                        <input
+                          id="amb-telegram-url"
+                          type="text"
+                          value={form.telegramUrl}
+                          onChange={(e) => setForm({ ...form, telegramUrl: e.target.value })}
+                          placeholder="https://t.me/yourcommunity"
+                          className="h-10 w-full rounded-xl border border-[var(--line)] bg-[var(--s2)] px-3 text-xs font-medium text-[var(--tx)] outline-none focus:border-[#7A12F5]"
+                        />
+                        {errors.telegramUrl ? (
+                          <p className="text-[11px] text-rose-500">{errors.telegramUrl}</p>
+                        ) : null}
+                      </div>
+
+                      <div className="space-y-1">
+                        <label htmlFor="amb-discord-url" className="block text-[11px] font-bold text-[var(--mut)]">
+                          Discord Server
+                        </label>
+                        <input
+                          id="amb-discord-url"
+                          type="text"
+                          value={form.discordUrl}
+                          onChange={(e) => setForm({ ...form, discordUrl: e.target.value })}
+                          placeholder="https://discord.gg/yourserver"
+                          className="h-10 w-full rounded-xl border border-[var(--line)] bg-[var(--s2)] px-3 text-xs font-medium text-[var(--tx)] outline-none focus:border-[#7A12F5]"
+                        />
+                        {errors.discordUrl ? (
+                          <p className="text-[11px] text-rose-500">{errors.discordUrl}</p>
+                        ) : null}
+                      </div>
+
+                      <div className="space-y-1 sm:col-span-2">
+                        <label htmlFor="amb-whatsapp-url" className="block text-[11px] font-bold text-[var(--mut)]">
+                          WhatsApp Channel / Community
+                        </label>
+                        <input
+                          id="amb-whatsapp-url"
+                          type="text"
+                          value={form.whatsappUrl}
+                          onChange={(e) => setForm({ ...form, whatsappUrl: e.target.value })}
+                          placeholder="https://whatsapp.com/channel/..."
+                          className="h-10 w-full rounded-xl border border-[var(--line)] bg-[var(--s2)] px-3 text-xs font-medium text-[var(--tx)] outline-none focus:border-[#7A12F5]"
+                        />
+                        {errors.whatsappUrl ? (
+                          <p className="text-[11px] text-rose-500">{errors.whatsappUrl}</p>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Brief Message / Pitch */}
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="amb-message" className="block text-xs font-bold text-[var(--tx)]">
+                        Brief Message &amp; Growth Plan *
+                      </label>
+                      <span className="text-[11px] text-[var(--mut)] tabular-nums">
+                        {form.message.trim().length} / 1000
+                      </span>
+                    </div>
+                    <textarea
+                      id="amb-message"
+                      rows={3}
+                      value={form.message}
+                      onChange={(e) => setForm({ ...form, message: e.target.value })}
+                      placeholder="Tell us about your audience, engagement, and how you plan to introduce $OKN and OKNexus to your community..."
+                      className="w-full rounded-xl border border-[var(--line)] bg-[var(--s2)] p-3 text-xs sm:text-sm font-medium text-[var(--tx)] outline-none focus:border-[#7A12F5] resize-none"
+                    />
+                    {errors.message ? (
+                      <p className="text-[11px] font-semibold text-rose-500">{errors.message}</p>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div className="border-t border-[var(--line)] bg-[var(--s1)] px-5 py-3.5 flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setStep('terms')}
+                    className="h-10 rounded-xl border border-[var(--line)] bg-[var(--s2)] px-4 text-xs font-bold text-[var(--tx)] hover:bg-[var(--line)]/50 transition-colors cursor-pointer"
+                  >
+                    Back to Terms
+                  </button>
+                  <button
+                    type="submit"
+                    data-testid="ambassador-submit-application-btn"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#7A12F5] px-5 text-xs sm:text-sm font-extrabold text-white shadow-[0_6px_18px_rgba(122,18,245,0.4)] hover:bg-[#8C38F7] active:scale-[0.98] transition-all cursor-pointer"
+                  >
+                    <Send className="size-4" />
+                    <span>Submit Application</span>
+                  </button>
+                </div>
+              </form>
+            ) : null}
+
+            {/* ==================== STEP 3: SUBMITTED / PENDING CONFIRMATION ==================== */}
+            {mode === 'apply' && step === 'submitted' ? (
+              <div className="flex-1 overflow-y-auto px-5 py-7 text-center space-y-5">
+                <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#7A12F5]/15 text-[#7A12F5] dark:text-[#C4B5FD] border border-[#7A12F5]/30">
+                  {ambassador.status === 'approved' ? (
+                    <AmbassadorVerifiedBadge size="md" />
+                  ) : (
+                    <Clock className="size-7" />
+                  )}
+                </div>
+
+                <div className="space-y-1.5 max-w-md mx-auto">
+                  <h3 className="text-xl font-extrabold text-[var(--tx)]">
+                    {ambassador.status === 'approved'
+                      ? 'You Are an Official OKNexus Top Ambassador'
+                      : 'Application Pending on Your Profile'}
+                  </h3>
+                  <p className="text-xs sm:text-sm leading-relaxed text-[var(--mut)]">
+                    {ambassador.status === 'approved'
+                      ? 'Your Purple Verification Checkmark is active across OKNexus and Ambassador Lounge is now live in your navigation menu.'
+                      : 'Our partnership team is reviewing your channels and preparing your personalized compensation offer. Once approved, you receive the Purple Verification Checkmark and unlock Ambassador Lounge.'}
+                  </p>
+                </div>
+
+                <div className="mx-auto max-w-md rounded-2xl border border-[var(--line)] bg-[var(--s2)] p-4 text-left space-y-2 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[var(--mut)]">Application Status</span>
+                    <span
+                      className={cn(
+                        'font-extrabold',
+                        ambassador.status === 'approved' ? 'text-[#2FBD8E]' : 'text-[#F59E0B]',
+                      )}
+                    >
+                      {ambassador.status === 'approved' ? 'Approved · Verified' : 'Pending Review'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[var(--mut)]">What Unlocks on Approval</span>
+                    <span className="font-bold text-[var(--tx)]">Purple Checkmark · Ambassador Lounge</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                  {ambassador.status === 'approved' ? (
+                    <Link
+                      href="/app/ambassador-lounge"
+                      onClick={() => setOpen(false)}
+                      className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#7A12F5] px-5 text-xs sm:text-sm font-extrabold text-white shadow-md hover:bg-[#8C38F7] transition-colors"
+                    >
+                      <span>Open Ambassador Lounge</span>
+                      <ArrowRight className="size-4" />
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setMode('admin')}
+                      data-testid="ambassador-open-admin-review-btn"
+                      className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#7A12F5] px-5 text-xs sm:text-sm font-extrabold text-white shadow-md hover:bg-[#8C38F7] transition-colors cursor-pointer"
+                    >
+                      <SlidersHorizontal className="size-4" />
+                      <span>Open Admin Review Console</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    className="inline-flex h-11 items-center rounded-xl border border-[var(--line)] bg-[var(--s2)] px-4 text-xs sm:text-sm font-bold text-[var(--tx)] hover:bg-[var(--line)]/50 transition-colors cursor-pointer"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
+            {/* ==================== MODE 2: ADMIN REVIEW & AUTOMATED PROGRAM MANAGER ==================== */}
+            {mode === 'admin' ? (
+              <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5">
+                {/* Automated Program Rollup Strip */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div className="rounded-xl border border-[var(--line)] bg-[var(--s2)] p-3">
+                    <div className="text-[11px] font-semibold text-[var(--mut)]">Active Ambassadors</div>
+                    <div className="mt-1 text-lg font-extrabold text-[var(--tx)] tabular-nums">
+                      {adminTotals.activeAmbassadors}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-[var(--line)] bg-[var(--s2)] p-3">
+                    <div className="text-[11px] font-semibold text-[var(--mut)]">Pending Review</div>
+                    <div className="mt-1 text-lg font-extrabold text-[#F59E0B] tabular-nums">
+                      {adminTotals.pendingApplications}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-[var(--line)] bg-[var(--s2)] p-3">
+                    <div className="text-[11px] font-semibold text-[var(--mut)]">Auto Cash Ledger</div>
+                    <div className="mt-1 text-lg font-extrabold text-[#2FBD8E] tabular-nums">
+                      {formatUsd(adminTotals.totalCashCommissionsUsd, { compact: true })}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-[var(--line)] bg-[var(--s2)] p-3">
+                    <div className="text-[11px] font-semibold text-[var(--mut)]">$OKN Allocated</div>
+                    <div className="mt-1 text-lg font-extrabold text-[#7A12F5] dark:text-[#C4B5FD] tabular-nums">
+                      {formatCompactOkn(adminTotals.totalOknAllocated)}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Applications Review Queue */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-extrabold text-[var(--tx)]">
+                      Creator Applications &amp; Fraud Screening
+                    </h3>
+                    <span className="text-xs text-[var(--mut)]">
+                      {adminTotals.flaggedApplications} flagged for fraud check
+                    </span>
+                  </div>
+
+                  {ambassador.applications.map((app) => {
+                    const draft = getDraft(app);
+                    const channels = [
+                      { label: 'X', url: app.xUrl },
+                      { label: 'Video', url: app.youtubeOrTiktokUrl },
+                      { label: 'Telegram', url: app.telegramUrl },
+                      { label: 'Discord', url: app.discordUrl },
+                      { label: 'WhatsApp', url: app.whatsappUrl },
+                    ].filter((c) => c.url.trim().length > 0);
+
+                    return (
+                      <div
+                        key={app.id}
+                        data-testid={app.isCurrentUser ? 'admin-current-user-application' : `admin-app-${app.id}`}
+                        className="rounded-2xl border border-[var(--line)] bg-[var(--s2)] p-4 space-y-3"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-sm font-extrabold text-[var(--tx)]">
+                                {app.fullName}
+                              </span>
+                              {app.status === 'approved' ? <AmbassadorVerifiedBadge size="xs" /> : null}
+                              {app.isCurrentUser ? (
+                                <span className="text-[11px] font-bold text-[#7A12F5] dark:text-[#C4B5FD]">
+                                  · Your Account
+                                </span>
+                              ) : null}
+                            </div>
+                            <div className="mt-0.5 text-xs text-[var(--mut)] flex flex-wrap items-center gap-x-2">
+                              <span>{app.handle}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>{app.email}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>Reach: {app.audienceReach}</span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 text-xs font-bold shrink-0">
+                            <span
+                              className={cn(
+                                app.fraudLevel === 'high'
+                                  ? 'text-rose-500'
+                                  : app.fraudLevel === 'review'
+                                    ? 'text-[#F59E0B]'
+                                    : 'text-[#2FBD8E]',
+                              )}
+                            >
+                              {app.fraudLevel === 'high'
+                                ? `Fraud Risk ${app.fraudScore}/100`
+                                : app.fraudLevel === 'review'
+                                  ? `Review ${app.fraudScore}/100`
+                                  : `Clean · ${app.fraudScore}/100`}
+                            </span>
+                            <span aria-hidden="true" className="text-[var(--mut)]">
+                              ·
+                            </span>
+                            <span
+                              className={cn(
+                                app.status === 'approved'
+                                  ? 'text-[#2FBD8E]'
+                                  : app.status === 'rejected'
+                                    ? 'text-rose-500'
+                                    : 'text-[#F59E0B]',
+                              )}
+                            >
+                              {app.status === 'approved'
+                                ? 'Approved'
+                                : app.status === 'rejected'
+                                  ? 'Declined'
+                                  : 'Pending'}
+                            </span>
+                          </div>
+                        </div>
+
+                        <p className="text-xs leading-relaxed text-[var(--tx)]/90">{app.message}</p>
+
+                        {/* Channels row */}
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--mut)]">
+                          {channels.map((ch) => (
+                            <span key={ch.label} className="inline-flex items-center gap-1 font-medium">
+                              <Globe className="size-3 text-[#7A12F5] dark:text-[#C4B5FD]" />
+                              <strong className="text-[var(--tx)]">{ch.label}:</strong>
+                              <span className="max-w-[160px] truncate">{ch.url}</span>
+                            </span>
+                          ))}
+                        </div>
+
+                        {/* Fraud flags if present */}
+                        {app.fraudFlags.length > 0 ? (
+                          <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[11px] text-rose-500 space-y-0.5">
+                            <div className="flex items-center gap-1.5 font-extrabold">
+                              <ShieldAlert className="size-3.5" />
+                              <span>Automated Anti-Fraud Alert</span>
+                            </div>
+                            {app.fraudFlags.map((flag) => (
+                              <div key={flag}>• {flag}</div>
+                            ))}
+                          </div>
+                        ) : null}
+
+                        {/* Personalized Offer Controls & Approval Actions */}
+                        {app.status === 'pending' ? (
+                          <div className="pt-2 border-t border-[var(--line)] space-y-3">
+                            <div className="grid grid-cols-3 gap-2">
+                              <div>
+                                <label className="block text-[10px] font-bold text-[var(--mut)] mb-1">
+                                  Assigned Tier
+                                </label>
+                                <select
+                                  value={draft.tier}
+                                  onChange={(e) => {
+                                    const nextTier = e.target.value as AmbassadorTier;
+                                    updateDraft(app, {
+                                      tier: nextTier,
+                                      rate: AMBASSADOR_TIER_CATALOG[nextTier].defaultRatePct,
+                                      okn: AMBASSADOR_TIER_CATALOG[nextTier].defaultOkn,
+                                    });
+                                  }}
+                                  className="h-9 w-full rounded-lg border border-[var(--line)] bg-[var(--s1)] px-2 text-xs font-bold text-[var(--tx)] outline-none"
+                                >
+                                  <option value="elite">Elite</option>
+                                  <option value="apex">Apex</option>
+                                  <option value="founding">Founding</option>
+                                </select>
+                              </div>
+
+                              <div>
+                                <label className="block text-[10px] font-bold text-[var(--mut)] mb-1">
+                                  Cash Rate (%)
+                                </label>
+                                <input
+                                  type="number"
+                                  min={10}
+                                  max={20}
+                                  value={draft.rate}
+                                  onChange={(e) =>
+                                    updateDraft(app, { rate: Number(e.target.value) || 15 })
+                                  }
+                                  className="h-9 w-full rounded-lg border border-[var(--line)] bg-[var(--s1)] px-2.5 text-xs font-bold tabular-nums text-[var(--tx)] outline-none"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="block text-[10px] font-bold text-[var(--mut)] mb-1">
+                                  $OKN Allocation
+                                </label>
+                                <input
+                                  type="number"
+                                  step={5000}
+                                  min={10000}
+                                  value={draft.okn}
+                                  onChange={(e) =>
+                                    updateDraft(app, { okn: Number(e.target.value) || 50000 })
+                                  }
+                                  className="h-9 w-full rounded-lg border border-[var(--line)] bg-[var(--s1)] px-2.5 text-xs font-bold tabular-nums text-[var(--tx)] outline-none"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleReject(app)}
+                                className="h-9 rounded-xl border border-[var(--line)] bg-[var(--s1)] px-3.5 text-xs font-bold text-[var(--mut)] hover:text-rose-500 transition-colors cursor-pointer"
+                              >
+                                Decline
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleApprove(app)}
+                                data-testid={
+                                  app.isCurrentUser
+                                    ? 'admin-approve-current-user-btn'
+                                    : `admin-approve-${app.id}`
+                                }
+                                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#7A12F5] px-4 text-xs font-extrabold text-white shadow-xs hover:bg-[#8C38F7] transition-colors cursor-pointer"
+                              >
+                                <Check className="size-3.5 stroke-[2.8]" />
+                                <span>Approve &amp; Verify</span>
+                              </button>
+                            </div>
+                          </div>
+                        ) : app.status === 'approved' ? (
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--line)] text-xs">
+                            <span className="font-semibold text-[var(--mut)]">
+                              Offer: <strong className="text-[var(--tx)]">{draft.rate}% Cash</strong> ·{' '}
+                              <strong className="text-[#7A12F5] dark:text-[#C4B5FD]">
+                                {draft.okn.toLocaleString('en-US')} $OKN
+                              </strong>
+                            </span>
+                            {app.isCurrentUser ? (
+                              <Link
+                                href="/app/ambassador-lounge"
+                                onClick={() => setOpen(false)}
+                                className="inline-flex items-center gap-1 font-extrabold text-[#7A12F5] dark:text-[#C4B5FD] hover:underline"
+                              >
+                                <span>Open Ambassador Lounge</span>
+                                <ExternalLink className="size-3" />
+                              </Link>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
+          </motion.div>
+        </div>
+      ) : null}
+    </AnimatePresence>
+  );
+}

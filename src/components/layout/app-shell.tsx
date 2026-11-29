@@ -24,6 +24,7 @@ import { DevRoleToggle } from '@/components/admin/dev-role-toggle';
 import { SilentRefresher } from './silent-refresher';
 import { DailyCheckIn } from '@/components/dashboard/daily-check-in';
 import { ScreenshotShareListener } from '@/components/share/screenshot-share-listener';
+import { AmbassadorProgramModal } from '@/components/ambassador/ambassador-program-modal';
 import { StageCountdownBar } from '@/components/presale/stage-countdown-bar';
 import { AgentsHubSheet } from './agents-hub-sheet';
 import { ErrorBoundary } from '@/components/ui/error-boundary';
@@ -51,9 +52,12 @@ export function AppShell({ area, navItems, isAdmin, roleLabel, children }: AppSh
   const pathname = usePathname();
   const t = useTranslations('dashboard');
   const activeItem = navItems.find((i) => i.href === pathname);
-  const title = activeItem
-    ? (activeItem.labelKey ? t(`nav.${activeItem.labelKey}`) : (activeItem.label ?? ''))
-    : (pathname.startsWith('/admin') ? t('shell.admin') : t('shell.dashboard'));
+  const title =
+    pathname === '/app/ambassador-lounge'
+      ? 'Ambassador Lounge'
+      : activeItem
+        ? (activeItem.labelKey ? t(`nav.${activeItem.labelKey}`) : (activeItem.label ?? ''))
+        : (pathname.startsWith('/admin') ? t('shell.admin') : t('shell.dashboard'));
 
   const hydrated = useHydrated();
   const [open, setOpen] = useState(true);
@@ -230,6 +234,7 @@ export function AppShell({ area, navItems, isAdmin, roleLabel, children }: AppSh
         )}
         {area === 'app' && <DailyCheckIn />}
         {area === 'app' && <ScreenshotShareListener />}
+        {area === 'app' && <AmbassadorProgramModal />}
       </SidebarProvider>
     </AreaThemeProvider>
   );
