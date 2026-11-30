@@ -31,11 +31,6 @@
       "static/chunks/main-app.js",
       "static/chunks/app/[locale]/login/page.js"
     ],
-    "/api/auth/session/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/auth/session/route.js"
-    ],
     "/[locale]/app/layout": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
@@ -61,6 +56,21 @@
       "static/chunks/main-app.js",
       "static/chunks/app/[locale]/app/not-found.js"
     ],
+    "/[locale]/app/buy/loading": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/[locale]/app/buy/loading.js"
+    ],
+    "/[locale]/app/buy/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/[locale]/app/buy/page.js"
+    ],
+    "/api/auth/session/route": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/api/auth/session/route.js"
+    ],
     "/[locale]/app/portfolio/loading": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
@@ -70,6 +80,11 @@
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/chunks/app/[locale]/app/portfolio/page.js"
+    ],
+    "/[locale]/app/leaderboard/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/[locale]/app/leaderboard/page.js"
     ],
     "/[locale]/app/ambassador-lounge/page": [
       "static/chunks/webpack.js",

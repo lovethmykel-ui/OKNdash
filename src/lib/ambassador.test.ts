@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   SEED_ADMIN_APPLICATIONS,
   SEED_AMBASSADOR_LEADERBOARD,
+  buildSmoothChartGeometry,
   calculateCommissionUsd,
   calculateNextMilestone,
   calculateProgramAdminTotals,
@@ -149,4 +150,47 @@ describe('OKNexus Ambassador domain engine', () => {
     assert.equal(sat.baseCommissionUsd + sat.tierBoostCommissionUsd, sat.totalCommissionUsd);
     assert.equal(sat.oknMilestoneBonus, 16800);
   });
+
+  it('generates matching smooth SVG path command counts across 7d, 30d, and 90d for morphing transitions', () => {
+    const g7 = buildSmoothChartGeometry(
+      [
+        { x: 24, y: 120 },
+        { x: 110, y: 80 },
+        { x: 196, y: 95 },
+        { x: 282, y: 50 },
+        { x: 368, y: 70 },
+        { x: 454, y: 30 },
+        { x: 536, y: 42 },
+      ],
+      164,
+      24,
+    );
+    const g30 = buildSmoothChartGeometry(
+      [
+        { x: 24, y: 110 },
+        { x: 195, y: 85 },
+        { x: 365, y: 55 },
+        { x: 536, y: 32 },
+      ],
+      164,
+      24,
+    );
+    const g90 = buildSmoothChartGeometry(
+      [
+        { x: 24, y: 105 },
+        { x: 280, y: 60 },
+        { x: 536, y: 28 },
+      ],
+      164,
+      24,
+    );
+
+    const countCommands = (d: string) => (d.match(/[MLZ]/g) ?? []).length;
+    assert.equal(countCommands(g7.linePath), 25);
+    assert.equal(countCommands(g30.linePath), 25);
+    assert.equal(countCommands(g90.linePath), 25);
+    assert.equal(countCommands(g7.areaPath), countCommands(g30.areaPath));
+    assert.equal(countCommands(g30.areaPath), countCommands(g90.areaPath));
+  });
 });
+

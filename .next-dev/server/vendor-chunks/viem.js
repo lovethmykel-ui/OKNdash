@@ -1041,6 +1041,16 @@ eval("__webpack_require__.r(__webpack_exports__);\n/* harmony export */ __webpac
 
 /***/ }),
 
+/***/ "(ssr)/./node_modules/viem/_esm/utils/unit/parseEther.js":
+/*!*********************************************************!*\
+  !*** ./node_modules/viem/_esm/utils/unit/parseEther.js ***!
+  \*********************************************************/
+/***/ ((__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) => {
+
+eval("__webpack_require__.r(__webpack_exports__);\n/* harmony export */ __webpack_require__.d(__webpack_exports__, {\n/* harmony export */   parseEther: () => (/* binding */ parseEther)\n/* harmony export */ });\n/* harmony import */ var _Value_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Value.js */ \"(ssr)/./node_modules/viem/_esm/utils/unit/Value.js\");\n\n/**\n * Converts a string representation of ether to numerical wei.\n *\n * - Docs: https://viem.sh/docs/utilities/parseEther\n *\n * @example\n * import { parseEther } from 'viem'\n *\n * parseEther('420')\n * // 420000000000000000000n\n */\nfunction parseEther(ether, unit = 'wei') {\n    return _Value_js__WEBPACK_IMPORTED_MODULE_0__.fromEther(ether, unit);\n}\n//# sourceMappingURL=parseEther.js.map//# sourceURL=[module]\n//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiKHNzcikvLi9ub2RlX21vZHVsZXMvdmllbS9fZXNtL3V0aWxzL3VuaXQvcGFyc2VFdGhlci5qcyIsIm1hcHBpbmdzIjoiOzs7OztBQUFvQztBQUNwQztBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQSxZQUFZLGFBQWE7QUFDekI7QUFDQTtBQUNBO0FBQ0E7QUFDTztBQUNQLFdBQVcsZ0RBQWU7QUFDMUI7QUFDQSIsInNvdXJjZXMiOlsiL2FwcC9hcHBsZXQvbm9kZV9tb2R1bGVzL3ZpZW0vX2VzbS91dGlscy91bml0L3BhcnNlRXRoZXIuanMiXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0ICogYXMgVmFsdWUgZnJvbSAnLi9WYWx1ZS5qcyc7XG4vKipcbiAqIENvbnZlcnRzIGEgc3RyaW5nIHJlcHJlc2VudGF0aW9uIG9mIGV0aGVyIHRvIG51bWVyaWNhbCB3ZWkuXG4gKlxuICogLSBEb2NzOiBodHRwczovL3ZpZW0uc2gvZG9jcy91dGlsaXRpZXMvcGFyc2VFdGhlclxuICpcbiAqIEBleGFtcGxlXG4gKiBpbXBvcnQgeyBwYXJzZUV0aGVyIH0gZnJvbSAndmllbSdcbiAqXG4gKiBwYXJzZUV0aGVyKCc0MjAnKVxuICogLy8gNDIwMDAwMDAwMDAwMDAwMDAwMDAwblxuICovXG5leHBvcnQgZnVuY3Rpb24gcGFyc2VFdGhlcihldGhlciwgdW5pdCA9ICd3ZWknKSB7XG4gICAgcmV0dXJuIFZhbHVlLmZyb21FdGhlcihldGhlciwgdW5pdCk7XG59XG4vLyMgc291cmNlTWFwcGluZ1VSTD1wYXJzZUV0aGVyLmpzLm1hcCJdLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOlswXSwic291cmNlUm9vdCI6IiJ9\n//# sourceURL=webpack-internal:///(ssr)/./node_modules/viem/_esm/utils/unit/parseEther.js\n");
+
+/***/ }),
+
 /***/ "(ssr)/./node_modules/viem/_esm/utils/wait.js":
 /*!**********************************************!*\
   !*** ./node_modules/viem/_esm/utils/wait.js ***!

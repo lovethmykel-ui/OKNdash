@@ -1549,6 +1549,9 @@
   .max-w-\[160px\] {
     max-width: 160px;
   }
+  .max-w-\[240px\] {
+    max-width: 240px;
+  }
   .max-w-\[340px\] {
     max-width: 340px;
   }
@@ -4203,9 +4206,6 @@
   .py-6 {
     padding-block: calc(var(--spacing) * 6);
   }
-  .py-7 {
-    padding-block: calc(var(--spacing) * 7);
-  }
   .py-8 {
     padding-block: calc(var(--spacing) * 8);
   }
@@ -5483,6 +5483,10 @@
   }
   .shadow-\[0_6px_18px_rgba\(122\,18\,245\,0\.4\)\] {
     --tw-shadow: 0 6px 18px var(--tw-shadow-color, rgba(122,18,245,0.4));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .shadow-\[0_6px_18px_rgba\(122\,18\,245\,0\.35\)\] {
+    --tw-shadow: 0 6px 18px var(--tw-shadow-color, rgba(122,18,245,0.35));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .shadow-\[0_6px_18px_rgba\(122\,18\,245\,0\.45\)\] {
@@ -6933,6 +6937,13 @@
     &:hover {
       @media (hover: hover) {
         background-color: color-mix(in oklab, #F43F5E 18%, transparent);
+      }
+    }
+  }
+  .hover\:bg-\[\#F59E0B\]\/25 {
+    &:hover {
+      @media (hover: hover) {
+        background-color: color-mix(in oklab, #F59E0B 25%, transparent);
       }
     }
   }

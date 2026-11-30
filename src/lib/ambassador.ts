@@ -960,3 +960,57 @@ export function getAmbassadorChartSeries(
   });
 }
 
+export function buildSmoothChartGeometry(
+  points: readonly { x: number; y: number }[],
+  baselineY: number,
+  samples = 24,
+): { linePath: string; areaPath: string } {
+  if (points.length === 0) {
+    return { linePath: '', areaPath: '' };
+  }
+  const safeSamples = Math.max(2, samples);
+  if (points.length === 1) {
+    const pt = points[0];
+    const coords: string[] = [];
+    for (let s = 0; s <= safeSamples; s++) {
+      coords.push(`${s === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`);
+    }
+    const linePath = coords.join(' ');
+    const areaPath = `${linePath} L ${pt.x.toFixed(1)} ${baselineY.toFixed(1)} L ${pt.x.toFixed(1)} ${baselineY.toFixed(1)} Z`;
+    return { linePath, areaPath };
+  }
+
+  const startX = points[0].x;
+  const endX = points[points.length - 1].x;
+  const spanX = endX - startX;
+  const sampled: { x: number; y: number }[] = [];
+
+  for (let s = 0; s <= safeSamples; s++) {
+    const ratio = s / safeSamples;
+    const x = startX + ratio * spanX;
+    // Locate enclosing segment
+    let segIdx = 0;
+    for (let i = 0; i < points.length - 1; i++) {
+      if (x >= points[i].x && x <= points[i + 1].x) {
+        segIdx = i;
+        break;
+      }
+    }
+    const p0 = points[segIdx];
+    const p1 = points[Math.min(points.length - 1, segIdx + 1)];
+    const segSpan = p1.x - p0.x;
+    const localT = segSpan > 0 ? Math.min(1, Math.max(0, (x - p0.x) / segSpan)) : 0;
+    // Cosine-eased interpolation for smooth curves through each data point
+    const smoothT = (1 - Math.cos(localT * Math.PI)) / 2;
+    const y = p0.y + (p1.y - p0.y) * smoothT;
+    sampled.push({ x, y });
+  }
+
+  const linePath = sampled
+    .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
+    .join(' ');
+  const areaPath = `${linePath} L ${endX.toFixed(1)} ${baselineY.toFixed(1)} L ${startX.toFixed(1)} ${baselineY.toFixed(1)} Z`;
+  return { linePath, areaPath };
+}
+
+

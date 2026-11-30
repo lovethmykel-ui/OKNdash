@@ -7,6 +7,7 @@
  * zero dead space, nested frosted-glass profit card) and full Light + Dark Mode support.
  */
 import { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowDownToLine,
   ArrowRight,
@@ -17,7 +18,6 @@ import {
   Film,
   Lock,
   Share2,
-  SlidersHorizontal,
   Trophy,
   Wallet,
 } from 'lucide-react';
@@ -31,6 +31,7 @@ import { AmbassadorVerifiedBadge } from '@/components/ambassador/verified-badge'
 import {
   AMBASSADOR_MARKETING_ASSETS,
   AMBASSADOR_TIER_CATALOG,
+  buildSmoothChartGeometry,
   calculateNextMilestone,
   calculateVestingSummary,
   formatCompactOkn,
@@ -225,11 +226,11 @@ export default function AmbassadorLoungePage() {
             <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
               <button
                 type="button"
-                onClick={() => openAmbassadorModal(isPending ? 'admin' : 'apply')}
+                onClick={() => openAmbassadorModal('apply')}
                 data-testid="lounge-locked-apply-btn"
                 className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-xs font-extrabold text-[#4A00A8] shadow-md hover:bg-purple-50 transition-all cursor-pointer"
               >
-                <span>{isPending ? 'Review in Program Admin' : 'Become an Ambassador'}</span>
+                <span>{isPending ? 'View Application Status' : 'Become an Ambassador'}</span>
                 <ArrowRight className="size-3.5" />
               </button>
               <Link
@@ -253,6 +254,7 @@ export default function AmbassadorLoungePage() {
   const padBottom = 26;
   const innerW = chartWidth - padX * 2;
   const innerH = chartHeight - padTop - padBottom;
+  const baselineY = padTop + innerH;
 
   const volumePoints = activeSeries.map((pt, i) => {
     const x =
@@ -272,17 +274,8 @@ export default function AmbassadorLoungePage() {
     return { x, y, ...pt };
   });
 
-  const buildPolyline = (pts: { x: number; y: number }[]) =>
-    pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-
-  const buildAreaPath = (pts: { x: number; y: number }[]) => {
-    if (pts.length === 0) return '';
-    const baseline = padTop + innerH;
-    const lineCoords = pts
-      .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
-      .join(' ');
-    return `${lineCoords} L ${pts[pts.length - 1].x.toFixed(1)} ${baseline} L ${pts[0].x.toFixed(1)} ${baseline} Z`;
-  };
+  const volumeGeometry = buildSmoothChartGeometry(volumePoints, baselineY, 24);
+  const commissionGeometry = buildSmoothChartGeometry(commissionPoints, baselineY, 24);
 
   return (
     <div className="space-y-4 md:space-y-5 pb-14" data-testid="ambassador-lounge-page">
@@ -292,7 +285,7 @@ export default function AmbassadorLoungePage() {
       <div className="relative overflow-hidden -mx-3.5 sm:-mx-5 -mt-5 md:mx-0 md:mt-0 rounded-none rounded-b-[28px] md:rounded-[28px] bg-gradient-to-br from-[#7A12F5] via-[#660CD9] to-[#4A00A8] p-4 pt-4 md:p-6 text-white shadow-xl">
         <OknWatermark variant="hero" size="lg" />
 
-        {/* Top Row: Avatar + Name/Tier on Left, Compact Admin & Share Pills on Right */}
+        {/* Top Row: Avatar + Name/Tier on Left, Compact Share Pill on Right */}
         <div className="relative z-10 flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="size-10 sm:size-11 shrink-0 overflow-hidden rounded-full border-2 border-white/25 bg-white/10 shadow-sm">
@@ -322,14 +315,6 @@ export default function AmbassadorLoungePage() {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => openAmbassadorModal('admin')}
-              className="inline-flex h-7 items-center justify-center gap-1 rounded-full bg-white/15 px-2.5 text-[11px] font-extrabold text-white ring-1 ring-inset ring-white/20 hover:bg-white/25 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
-            >
-              <SlidersHorizontal className="size-3 shrink-0" />
-              <span>Admin</span>
-            </button>
             <button
               type="button"
               onClick={handleShareAmbassadorCard}
@@ -606,29 +591,49 @@ export default function AmbassadorLoungePage() {
                 );
               })}
 
-              {/* Sales Volume Emerald Area + Line */}
-              <path d={buildAreaPath(volumePoints)} fill="url(#oknVolGrad)" />
-              <polyline
+              {/* Sales Volume Emerald Area + Smooth Animated Line */}
+              <motion.path
+                initial={false}
+                animate={{ d: volumeGeometry.areaPath }}
+                transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+                d={volumeGeometry.areaPath}
+                fill="url(#oknVolGrad)"
+              />
+              <motion.path
+                initial={false}
+                animate={{ d: volumeGeometry.linePath }}
+                transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+                d={volumeGeometry.linePath}
+                data-testid="earnings-chart-volume-line"
                 fill="none"
                 stroke="#10B981"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                points={buildPolyline(volumePoints)}
               />
 
-              {/* Cash Commission Violet Area + Line */}
-              <path d={buildAreaPath(commissionPoints)} fill="url(#oknCommGrad)" />
-              <polyline
+              {/* Cash Commission Violet Area + Smooth Animated Line */}
+              <motion.path
+                initial={false}
+                animate={{ d: commissionGeometry.areaPath }}
+                transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+                d={commissionGeometry.areaPath}
+                fill="url(#oknCommGrad)"
+              />
+              <motion.path
+                initial={false}
+                animate={{ d: commissionGeometry.linePath }}
+                transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+                d={commissionGeometry.linePath}
+                data-testid="earnings-chart-commission-line"
                 fill="none"
                 stroke="#7A12F5"
                 strokeWidth="3"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                points={buildPolyline(commissionPoints)}
               />
 
-              {/* Interactive Full-Column Hit Targets, Data Nodes & X-Axis Labels */}
+              {/* Interactive Full-Column Hit Targets, Smoothly Animated Data Nodes & X-Axis Labels */}
               {volumePoints.map((pt, i) => {
                 const commPt = commissionPoints[i];
                 const isSelected = resolvedIdx === i;
@@ -637,7 +642,7 @@ export default function AmbassadorLoungePage() {
                 const hitX = Math.max(0, pt.x - colStep / 2);
                 return (
                   <g
-                    key={pt.label}
+                    key={`pt-${i}`}
                     data-testid={`earnings-chart-point-${i}`}
                     role="button"
                     tabIndex={0}
@@ -669,7 +674,10 @@ export default function AmbassadorLoungePage() {
                       fill="transparent"
                     />
                     {isSelected ? (
-                      <line
+                      <motion.line
+                        initial={false}
+                        animate={{ x1: pt.x, x2: pt.x }}
+                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                         x1={pt.x}
                         y1={padTop}
                         x2={pt.x}
@@ -679,7 +687,14 @@ export default function AmbassadorLoungePage() {
                         strokeDasharray="3 3"
                       />
                     ) : null}
-                    <circle
+                    <motion.circle
+                      initial={false}
+                      animate={{
+                        cx: pt.x,
+                        cy: pt.y,
+                        r: isSelected ? 5.5 : 3.5,
+                      }}
+                      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                       cx={pt.x}
                       cy={pt.y}
                       r={isSelected ? 5.5 : 3.5}
@@ -688,7 +703,14 @@ export default function AmbassadorLoungePage() {
                       strokeWidth="2.5"
                     />
                     {commPt ? (
-                      <circle
+                      <motion.circle
+                        initial={false}
+                        animate={{
+                          cx: commPt.x,
+                          cy: commPt.y,
+                          r: isSelected ? 6 : 4,
+                        }}
+                        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                         cx={commPt.x}
                         cy={commPt.y}
                         r={isSelected ? 6 : 4}

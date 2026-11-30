@@ -42,7 +42,6 @@ import {
   Share2,
   Shield,
   ShieldCheck,
-  SlidersHorizontal,
   Sparkles,
   Sun,
   User,
@@ -565,25 +564,15 @@ function ProfileTab({ user, isLoading, showGuest }: TabStateProps) {
                 <ArrowRight className="size-3.5" />
               </Link>
             ) : isPending ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => openAmbassadorModal('admin')}
-                  data-testid="profile-review-admin-btn"
-                  className="inline-flex h-9 items-center gap-1 rounded-full bg-[#7A12F5] px-3 text-xs font-extrabold text-white shadow-sm hover:brightness-110 transition-all cursor-pointer whitespace-nowrap"
-                >
-                  <SlidersHorizontal className="size-3.5" />
-                  <span>Admin</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openAmbassadorModal('apply')}
-                  className="inline-flex h-9 items-center gap-1 rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-3 text-xs font-extrabold text-[#F59E0B] cursor-pointer whitespace-nowrap"
-                >
-                  <Clock className="size-3.5" />
-                  <span>Pending</span>
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={() => openAmbassadorModal('apply')}
+                data-testid="profile-pending-status-btn"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-3.5 text-xs font-extrabold text-[#F59E0B] hover:bg-[#F59E0B]/25 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Clock className="size-3.5" />
+                <span>Application Pending</span>
+              </button>
             ) : (
               <button
                 type="button"

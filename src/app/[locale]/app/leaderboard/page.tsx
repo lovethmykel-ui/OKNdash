@@ -161,15 +161,6 @@ export default function LeaderboardPage() {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => openAmbassadorModal('admin')}
-              data-testid="leaderboard-admin-review-btn"
-              className="inline-flex h-7 sm:h-8 items-center justify-center rounded-full bg-white/15 px-2.5 text-[11px] font-extrabold text-white ring-1 ring-inset ring-white/20 hover:bg-white/25 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
-            >
-              Admin
-            </button>
-
             {isApproved ? (
               <Link
                 href="/app/ambassador-lounge"
