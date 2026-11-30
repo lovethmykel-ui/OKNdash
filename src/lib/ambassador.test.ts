@@ -8,6 +8,7 @@ import {
   calculateProgramAdminTotals,
   calculateVestingSummary,
   evaluateFraudRisk,
+  getAmbassadorChartSeries,
   getFilteredLeaderboard,
   validateAmbassadorApplication,
   type AmbassadorApplicationInput,
@@ -128,5 +129,24 @@ describe('OKNexus Ambassador domain engine', () => {
     assert.equal(totals.flaggedApplications, 1);
     assert.ok(totals.totalCashCommissionsUsd > 1_000_000);
     assert.ok(totals.totalOknAllocated > 2_000_000);
+  });
+
+  it('builds earnings chart series with exact dates, volume, and base/boost commission breakdown', () => {
+    const series7d = getAmbassadorChartSeries('7d', 18);
+    assert.equal(series7d.length, 7);
+    assert.equal(series7d[0].exactDate, 'Mon, Nov 24, 2026');
+    assert.equal(series7d[0].tooltipAlign, 'left');
+    assert.equal(series7d[3].tooltipAlign, 'center');
+    assert.equal(series7d[6].tooltipAlign, 'right');
+
+    const sat = series7d[5];
+    assert.equal(sat.volumeUsd, 11200);
+    assert.equal(sat.baseRatePct, 15);
+    assert.equal(sat.tierBoostRatePct, 3);
+    assert.equal(sat.baseCommissionUsd, 1680);
+    assert.equal(sat.tierBoostCommissionUsd, 336);
+    assert.equal(sat.totalCommissionUsd, 2016);
+    assert.equal(sat.baseCommissionUsd + sat.tierBoostCommissionUsd, sat.totalCommissionUsd);
+    assert.equal(sat.oknMilestoneBonus, 16800);
   });
 });

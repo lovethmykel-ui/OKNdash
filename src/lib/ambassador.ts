@@ -871,3 +871,92 @@ export function formatCompactOkn(amount: number): string {
   if (amount >= 1_000) return `${(amount / 1_000).toFixed(amount >= 100_000 ? 0 : 1)}K $OKN`;
   return `${amount.toLocaleString('en-US')} $OKN`;
 }
+
+export type AmbassadorChartWindow = '7d' | '30d' | '90d';
+
+export interface AmbassadorChartRawPoint {
+  label: string;
+  exactDate: string;
+  volumeUsd: number;
+  buyers: number;
+}
+
+export interface AmbassadorChartPointBreakdown extends AmbassadorChartRawPoint {
+  index: number;
+  xPct: number;
+  tooltipAlign: 'left' | 'center' | 'right';
+  commissionRatePct: number;
+  baseRatePct: number;
+  tierBoostRatePct: number;
+  baseCommissionUsd: number;
+  tierBoostCommissionUsd: number;
+  totalCommissionUsd: number;
+  oknMilestoneBonus: number;
+  avgOrderUsd: number;
+}
+
+export const AMBASSADOR_EARNINGS_SERIES_RAW: Record<
+  AmbassadorChartWindow,
+  readonly AmbassadorChartRawPoint[]
+> = {
+  '7d': [
+    { label: 'Mon', exactDate: 'Mon, Nov 24, 2026', volumeUsd: 4200, buyers: 6 },
+    { label: 'Tue', exactDate: 'Tue, Nov 25, 2026', volumeUsd: 6850, buyers: 9 },
+    { label: 'Wed', exactDate: 'Wed, Nov 26, 2026', volumeUsd: 5400, buyers: 7 },
+    { label: 'Thu', exactDate: 'Thu, Nov 27, 2026', volumeUsd: 9100, buyers: 12 },
+    { label: 'Fri', exactDate: 'Fri, Nov 28, 2026', volumeUsd: 7900, buyers: 10 },
+    { label: 'Sat', exactDate: 'Sat, Nov 29, 2026', volumeUsd: 11200, buyers: 14 },
+    { label: 'Sun', exactDate: 'Sun, Nov 30, 2026', volumeUsd: 10450, buyers: 13 },
+  ],
+  '30d': [
+    { label: 'Wk 1', exactDate: 'Nov 1 – Nov 7, 2026', volumeUsd: 22400, buyers: 14 },
+    { label: 'Wk 2', exactDate: 'Nov 8 – Nov 14, 2026', volumeUsd: 28900, buyers: 16 },
+    { label: 'Wk 3', exactDate: 'Nov 15 – Nov 21, 2026', volumeUsd: 34200, buyers: 18 },
+    { label: 'Wk 4', exactDate: 'Nov 22 – Nov 30, 2026', volumeUsd: 39100, buyers: 20 },
+  ],
+  '90d': [
+    { label: 'Sep', exactDate: 'Sep 1 – Sep 30, 2026', volumeUsd: 28500, buyers: 17 },
+    { label: 'Oct', exactDate: 'Oct 1 – Oct 31, 2026', volumeUsd: 44800, buyers: 24 },
+    { label: 'Nov', exactDate: 'Nov 1 – Nov 30, 2026', volumeUsd: 51300, buyers: 27 },
+  ],
+};
+
+export function getAmbassadorChartSeries(
+  window: AmbassadorChartWindow,
+  commissionRatePct: number,
+): AmbassadorChartPointBreakdown[] {
+  const raw = AMBASSADOR_EARNINGS_SERIES_RAW[window] ?? AMBASSADOR_EARNINGS_SERIES_RAW['7d'];
+  const clampedRate = Math.max(0, Math.min(20, commissionRatePct));
+  const baseRatePct = Math.min(15, clampedRate);
+  const tierBoostRatePct = Math.max(0, Math.round((clampedRate - baseRatePct) * 100) / 100);
+
+  return raw.map((pt, index) => {
+    const count = raw.length;
+    const xPct = count > 1 ? Math.round((index / (count - 1)) * 1000) / 10 : 50;
+    const tooltipAlign: 'left' | 'center' | 'right' =
+      xPct <= 22 ? 'left' : xPct >= 78 ? 'right' : 'center';
+
+    const totalCommissionUsd = calculateCommissionUsd(pt.volumeUsd, clampedRate);
+    const baseCommissionUsd = calculateCommissionUsd(pt.volumeUsd, baseRatePct);
+    const tierBoostCommissionUsd =
+      Math.round((totalCommissionUsd - baseCommissionUsd) * 100) / 100;
+    const oknMilestoneBonus = Math.round(pt.volumeUsd * 1.5);
+    const avgOrderUsd = Math.round(pt.volumeUsd / Math.max(1, pt.buyers));
+
+    return {
+      ...pt,
+      index,
+      xPct,
+      tooltipAlign,
+      commissionRatePct: clampedRate,
+      baseRatePct,
+      tierBoostRatePct,
+      baseCommissionUsd,
+      tierBoostCommissionUsd,
+      totalCommissionUsd,
+      oknMilestoneBonus,
+      avgOrderUsd,
+    };
+  });
+}
+

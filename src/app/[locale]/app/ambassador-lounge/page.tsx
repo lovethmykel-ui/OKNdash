@@ -35,6 +35,8 @@ import {
   calculateVestingSummary,
   formatCompactOkn,
   formatUsd,
+  getAmbassadorChartSeries,
+  type AmbassadorChartWindow,
   type CreativeCategory,
 } from '@/lib/ambassador';
 import {
@@ -43,32 +45,6 @@ import {
   useAmbassadorState,
 } from '@/lib/ambassador-store';
 import { cn } from '@/lib/utils';
-
-const EARNINGS_SERIES: Record<
-  '7d' | '30d' | '90d',
-  { label: string; volume: number; commission: number }[]
-> = {
-  '7d': [
-    { label: 'Mon', volume: 4200, commission: 756 },
-    { label: 'Tue', volume: 6850, commission: 1233 },
-    { label: 'Wed', volume: 5400, commission: 972 },
-    { label: 'Thu', volume: 9100, commission: 1638 },
-    { label: 'Fri', volume: 7900, commission: 1422 },
-    { label: 'Sat', volume: 11200, commission: 2016 },
-    { label: 'Sun', volume: 10450, commission: 1881 },
-  ],
-  '30d': [
-    { label: 'Wk 1', volume: 22400, commission: 4032 },
-    { label: 'Wk 2', volume: 28900, commission: 5202 },
-    { label: 'Wk 3', volume: 34200, commission: 6156 },
-    { label: 'Wk 4', volume: 39100, commission: 7038 },
-  ],
-  '90d': [
-    { label: 'Sep', volume: 28500, commission: 5130 },
-    { label: 'Oct', volume: 44800, commission: 8064 },
-    { label: 'Nov', volume: 51300, commission: 9234 },
-  ],
-};
 
 const CHANNEL_ATTRIBUTION = [
   { channel: 'X (Twitter)', code: '𝕏', color: '#7A12F5', sales: 48200, buyers: 27, sharePct: 39 },
@@ -91,7 +67,7 @@ export default function AmbassadorLoungePage() {
   const { data: meData } = useMe();
   const ambassador = useAmbassadorState();
 
-  const [chartWindow, setChartWindow] = useState<'7d' | '30d' | '90d'>('7d');
+  const [chartWindow, setChartWindow] = useState<AmbassadorChartWindow>('7d');
   const [activePointIdx, setActivePointIdx] = useState<number | null>(null);
   const [mediaFilter, setMediaFilter] = useState<CreativeCategory>('all');
   const [copiedLink, setCopiedLink] = useState(false);
@@ -148,15 +124,19 @@ export default function AmbassadorLoungePage() {
     [mediaFilter],
   );
 
-  const activeSeries = EARNINGS_SERIES[chartWindow];
+  const activeSeries = useMemo(
+    () => getAmbassadorChartSeries(chartWindow, perf.commissionRatePct),
+    [chartWindow, perf.commissionRatePct],
+  );
   const maxSeriesVolume = useMemo(
-    () => Math.max(...activeSeries.map((d) => d.volume), 1),
+    () => Math.max(...activeSeries.map((d) => d.volumeUsd), 1),
     [activeSeries],
   );
-  const selectedPoint =
+  const resolvedIdx =
     activePointIdx !== null && activeSeries[activePointIdx]
-      ? activeSeries[activePointIdx]
-      : activeSeries[activeSeries.length - 1];
+      ? activePointIdx
+      : activeSeries.length - 1;
+  const selectedPoint = activeSeries[resolvedIdx];
 
   const copyReferralLink = async () => {
     try {
@@ -267,9 +247,9 @@ export default function AmbassadorLoungePage() {
 
   // Compute deterministic SVG coordinates for our custom dual-curve area chart
   const chartWidth = 560;
-  const chartHeight = 185;
+  const chartHeight = 190;
   const padX = 24;
-  const padTop = 16;
+  const padTop = 18;
   const padBottom = 26;
   const innerW = chartWidth - padX * 2;
   const innerH = chartHeight - padTop - padBottom;
@@ -279,7 +259,7 @@ export default function AmbassadorLoungePage() {
       activeSeries.length > 1
         ? padX + (i / (activeSeries.length - 1)) * innerW
         : padX + innerW / 2;
-    const y = padTop + innerH - (pt.volume / maxSeriesVolume) * innerH;
+    const y = padTop + innerH - (pt.volumeUsd / maxSeriesVolume) * innerH;
     return { x, y, ...pt };
   });
 
@@ -288,7 +268,7 @@ export default function AmbassadorLoungePage() {
       activeSeries.length > 1
         ? padX + (i / (activeSeries.length - 1)) * innerW
         : padX + innerW / 2;
-    const y = padTop + innerH - ((pt.commission * 3.2) / maxSeriesVolume) * innerH;
+    const y = padTop + innerH - ((pt.totalCommissionUsd * 3.2) / maxSeriesVolume) * innerH;
     return { x, y, ...pt };
   });
 
@@ -457,23 +437,16 @@ export default function AmbassadorLoungePage() {
           2. THEME-ADAPTIVE PERFORMANCE CHARTS (LIGHT & DARK MODE)
          ===================================================================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Interactive Dual-Curve SVG Area Chart */}
+        {/* Interactive Dual-Curve SVG Area Chart with Custom Floating Breakdown Tooltip */}
         <div className="lg:col-span-7 rounded-[24px] border border-[var(--line)] bg-[var(--s1)] p-4 sm:p-5 text-[var(--tx)] shadow-sm space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-sm sm:text-base font-extrabold text-[var(--tx)]">
                 Cash Commissions &amp; Sales Volume
               </h2>
-              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--mut)]">
-                <span>{selectedPoint.label}:</span>
-                <span className="font-extrabold text-[#10B981] tabular-nums">
-                  {formatUsd(selectedPoint.volume)} sales
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="font-extrabold text-[#7A12F5] tabular-nums">
-                  {formatUsd(selectedPoint.commission)} cash
-                </span>
-              </div>
+              <p className="mt-0.5 text-xs text-[var(--mut)]">
+                Hover or tap any point to inspect exact date, volume &amp; commission split
+              </p>
             </div>
 
             <div className="flex items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--s2)] p-1">
@@ -481,6 +454,7 @@ export default function AmbassadorLoungePage() {
                 <button
                   key={win}
                   type="button"
+                  data-testid={`earnings-window-${win}`}
                   onClick={() => {
                     setChartWindow(win);
                     setActivePointIdx(null);
@@ -498,10 +472,110 @@ export default function AmbassadorLoungePage() {
             </div>
           </div>
 
+          {/* Custom Tooltip Card Showing Exact Date, Volume, and Commission Breakdown */}
+          <div
+            data-testid="earnings-chart-tooltip"
+            role="status"
+            aria-live="polite"
+            className="rounded-2xl border border-[var(--line)] bg-[var(--s2)]/90 p-3 sm:p-3.5 shadow-sm transition-all"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--line)]">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex size-2 rounded-full bg-[#7A12F5]" />
+                <span
+                  data-testid="tooltip-exact-date"
+                  className="text-xs sm:text-sm font-extrabold text-[var(--tx)]"
+                >
+                  {selectedPoint.exactDate}
+                </span>
+              </div>
+              <span className="rounded-lg bg-[#7A12F5]/12 px-2 py-0.5 text-[11px] font-extrabold text-[#7A12F5] tabular-nums">
+                {selectedPoint.buyers} verified buyers · {formatUsd(selectedPoint.avgOrderUsd)} avg
+              </span>
+            </div>
+
+            <div className="mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div>
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--mut)]">
+                  <span className="size-2 rounded-full bg-[#10B981]" />
+                  <span>Sales Volume</span>
+                </div>
+                <div
+                  data-testid="tooltip-sales-volume"
+                  className="mt-0.5 text-sm font-extrabold tabular-nums text-[#10B981]"
+                >
+                  {formatUsd(selectedPoint.volumeUsd)}
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--mut)]">
+                  <span className="size-2 rounded-full bg-[#7A12F5]" />
+                  <span>Total Cash ({selectedPoint.commissionRatePct}%)</span>
+                </div>
+                <div
+                  data-testid="tooltip-total-commission"
+                  className="mt-0.5 text-sm font-extrabold tabular-nums text-[#7A12F5]"
+                >
+                  {formatUsd(selectedPoint.totalCommissionUsd)}
+                </div>
+              </div>
+
+              <div>
+                <div className="text-[11px] font-semibold text-[var(--mut)]">
+                  Base ({selectedPoint.baseRatePct}%) + Tier (+{selectedPoint.tierBoostRatePct}%)
+                </div>
+                <div
+                  data-testid="tooltip-commission-breakdown"
+                  className="mt-0.5 font-extrabold tabular-nums text-[var(--tx)]"
+                >
+                  {formatUsd(selectedPoint.baseCommissionUsd)} +{' '}
+                  <span className="text-[#10B981]">
+                    {formatUsd(selectedPoint.tierBoostCommissionUsd)}
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <div className="text-[11px] font-semibold text-[var(--mut)]">$OKN Accrual</div>
+                <div
+                  data-testid="tooltip-okn-bonus"
+                  className="mt-0.5 font-extrabold tabular-nums text-[var(--tx)]"
+                >
+                  +{selectedPoint.oknMilestoneBonus.toLocaleString('en-US')} $OKN
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className="relative w-full pt-1">
+            {/* Floating Pointer Callout Badge anchored horizontally over the active node */}
+            <div className="relative h-6 w-full mb-0.5 pointer-events-none">
+              <div
+                style={{ left: `${selectedPoint.xPct}%` }}
+                className={cn(
+                  'absolute top-0 inline-flex items-center gap-1.5 rounded-full border border-[#7A12F5]/35 bg-[var(--s1)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--tx)] shadow-sm transition-all duration-150 whitespace-nowrap',
+                  selectedPoint.tooltipAlign === 'left'
+                    ? 'translate-x-0'
+                    : selectedPoint.tooltipAlign === 'right'
+                      ? '-translate-x-full'
+                      : '-translate-x-1/2',
+                )}
+              >
+                <span className="text-[var(--mut)]">{selectedPoint.label}:</span>
+                <span className="text-[#10B981] tabular-nums">
+                  {formatUsd(selectedPoint.volumeUsd, { compact: true })}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="text-[#7A12F5] tabular-nums">
+                  {formatUsd(selectedPoint.totalCommissionUsd)}
+                </span>
+              </div>
+            </div>
+
             <svg
               viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-              className="recharts-surface h-[200px] w-full overflow-visible"
+              className="recharts-surface h-[195px] w-full overflow-visible select-none"
               role="img"
               aria-label="Cash commissions and sales volume trend chart"
             >
@@ -554,33 +628,61 @@ export default function AmbassadorLoungePage() {
                 points={buildPolyline(commissionPoints)}
               />
 
-              {/* Interactive Data Nodes & X-Axis Labels */}
+              {/* Interactive Full-Column Hit Targets, Data Nodes & X-Axis Labels */}
               {volumePoints.map((pt, i) => {
                 const commPt = commissionPoints[i];
-                const isSelected =
-                  activePointIdx === i ||
-                  (activePointIdx === null && i === volumePoints.length - 1);
+                const isSelected = resolvedIdx === i;
+                const colStep =
+                  volumePoints.length > 1 ? innerW / (volumePoints.length - 1) : innerW;
+                const hitX = Math.max(0, pt.x - colStep / 2);
                 return (
                   <g
                     key={pt.label}
-                    className="cursor-pointer"
+                    data-testid={`earnings-chart-point-${i}`}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${pt.exactDate}: ${formatUsd(pt.volumeUsd)} sales volume, ${formatUsd(pt.totalCommissionUsd)} cash commission`}
+                    className="cursor-pointer outline-none"
                     onMouseEnter={() => setActivePointIdx(i)}
                     onClick={() => setActivePointIdx(i)}
+                    onTouchStart={() => setActivePointIdx(i)}
+                    onFocus={() => setActivePointIdx(i)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        setActivePointIdx(Math.max(0, i - 1));
+                      } else if (e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        setActivePointIdx(Math.min(volumePoints.length - 1, i + 1));
+                      } else if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setActivePointIdx(i);
+                      }
+                    }}
                   >
+                    {/* Wide invisible touch/hover slice so users can hover or tap anywhere in the column */}
+                    <rect
+                      x={hitX}
+                      y={0}
+                      width={colStep}
+                      height={chartHeight}
+                      fill="transparent"
+                    />
                     {isSelected ? (
                       <line
                         x1={pt.x}
                         y1={padTop}
                         x2={pt.x}
                         y2={padTop + innerH}
-                        stroke="rgba(122,18,245,0.35)"
+                        stroke="rgba(122,18,245,0.45)"
                         strokeWidth="1.5"
+                        strokeDasharray="3 3"
                       />
                     ) : null}
                     <circle
                       cx={pt.x}
                       cy={pt.y}
-                      r={isSelected ? 5 : 3.5}
+                      r={isSelected ? 5.5 : 3.5}
                       fill="var(--s1)"
                       stroke="#10B981"
                       strokeWidth="2.5"
@@ -589,7 +691,7 @@ export default function AmbassadorLoungePage() {
                       <circle
                         cx={commPt.x}
                         cy={commPt.y}
-                        r={isSelected ? 5.5 : 4}
+                        r={isSelected ? 6 : 4}
                         fill="#7A12F5"
                         stroke="#FFFFFF"
                         strokeWidth="2"

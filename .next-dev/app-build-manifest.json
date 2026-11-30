@@ -71,11 +71,6 @@
       "static/chunks/main-app.js",
       "static/chunks/app/[locale]/app/portfolio/page.js"
     ],
-    "/[locale]/app/leaderboard/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/[locale]/app/leaderboard/page.js"
-    ],
     "/[locale]/app/ambassador-lounge/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
