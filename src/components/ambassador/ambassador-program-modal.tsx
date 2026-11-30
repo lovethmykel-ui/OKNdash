@@ -269,58 +269,56 @@ export function AmbassadorProgramModal() {
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             className="relative z-10 flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[26px] sm:rounded-[26px] border border-[var(--line)] bg-[var(--s1)] text-[var(--tx)] shadow-2xl"
           >
-            {/* Top Header */}
-            <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] px-5 py-4">
+            {/* Top Header — Crisp, never truncated on mobile */}
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--s1)] px-5 py-3.5 shrink-0">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <AmbassadorVerifiedBadge size="sm" />
                   <h2
                     id="ambassador-modal-title"
-                    className="truncate text-base sm:text-lg font-extrabold tracking-tight text-[var(--tx)]"
+                    className="text-base sm:text-lg font-extrabold tracking-tight text-[var(--tx)]"
                   >
                     {mode === 'admin'
                       ? 'Ambassador Program Admin'
                       : step === 'terms'
-                        ? 'OKNexus Top Ambassador Program'
+                        ? 'Top Ambassador Program'
                         : step === 'form'
-                          ? 'Ambassador Application'
+                          ? 'Creator Application'
                           : ambassador.status === 'approved'
-                            ? 'Official Ambassador Approval'
-                            : 'Application Submitted'}
+                            ? 'Ambassador Approved'
+                            : 'Application Received'}
                   </h2>
                 </div>
-                <p className="mt-0.5 text-xs text-[var(--mut)]">
+                <p className="mt-0.5 text-xs font-medium text-[var(--mut)]">
                   {mode === 'admin'
                     ? 'Automated payouts, anti-fraud screening & personalized partner offers'
                     : step === 'terms'
                       ? `Founding cohort · ${remainingFoundingSlots} of ${FOUNDING_SLOTS_TOTAL} slots open`
                       : step === 'form'
-                        ? 'Share your social profiles, community channels, and growth plan'
+                        ? 'Link your social profiles, community channels & growth plan'
                         : ambassador.status === 'approved'
-                          ? 'Your Purple Verification Checkmark and Ambassador Lounge are unlocked'
-                          : 'Your application has been logged and is pending partnership verification'}
+                          ? 'Purple Verification Checkmark & Ambassador Lounge unlocked'
+                          : 'Logged for partnership verification & personalized offer'}
                 </p>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  aria-label="Close modal"
-                  className="flex size-9 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--s2)] text-[var(--mut)] hover:text-[var(--tx)] transition-colors cursor-pointer"
-                >
-                  <X className="size-4" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close modal"
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--s2)] text-[var(--mut)] hover:text-[var(--tx)] transition-colors cursor-pointer"
+              >
+                <X className="size-4" />
+              </button>
             </div>
 
             {/* ==================== MODE 1: APPLY (T&C -> FORM -> SUBMITTED) ==================== */}
             {mode === 'apply' && step === 'terms' ? (
               <>
                 {/* Reading Progress Bar */}
-                <div className="h-1 w-full bg-[var(--s2)]">
+                <div className="h-1 w-full bg-[var(--s2)] shrink-0">
                   <div
-                    className="h-full bg-[#7A12F5] transition-all duration-150"
+                    className="h-full bg-gradient-to-r from-[#7A12F5] to-[#10B981] transition-all duration-150"
                     style={{ width: `${scrollProgress}%` }}
                   />
                 </div>
@@ -329,95 +327,138 @@ export function AmbassadorProgramModal() {
                   ref={termsScrollRef}
                   onScroll={handleTermsScroll}
                   data-testid="ambassador-terms-scroll"
-                  className="flex-1 overflow-y-auto px-5 py-5 space-y-6"
+                  className="flex-1 overflow-y-auto px-5 py-5 space-y-5"
                 >
-                  {/* Hero Statement */}
-                  <div className="rounded-2xl bg-gradient-to-br from-[#23124A] via-[#171133] to-[#0D0F18] p-5 text-white border border-[#7A12F5]/30">
-                    <p className="text-[11px] font-bold tracking-[0.14em] text-[#C4B5FD] uppercase">
-                      OKNexus Top Ambassador
-                    </p>
-                    <h3 className="mt-1.5 text-xl sm:text-2xl font-extrabold tracking-tight leading-tight text-balance">
-                      You create the impact. You keep the rewards.
-                    </h3>
-                    <p className="mt-2 text-xs sm:text-sm leading-relaxed text-white/80">
-                      We are not looking for people to simply post about $OKN. We are building
-                      long-term partnerships with creators and community leaders who shape the
-                      growth of the OKNexus ecosystem.
-                    </p>
+                  {/* Signature Royal Purple Hero Card (Matches Home & Leaderboard Aesthetic) */}
+                  <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#7A12F5] via-[#660CD9] to-[#4A00A8] p-5 text-white shadow-lg">
+                    <div className="relative z-10 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[10.5px] font-extrabold uppercase tracking-wider text-white">
+                          <span>OKNexus Founding Cohort</span>
+                        </span>
+                        <span className="rounded-full bg-[#10B981]/25 border border-[#10B981]/40 px-2.5 py-0.5 text-[11px] font-extrabold text-[#4EEDB2]">
+                          {remainingFoundingSlots} Slots Open
+                        </span>
+                      </div>
+
+                      <div>
+                        <h3 className="text-lg sm:text-2xl font-extrabold tracking-tight leading-snug text-white">
+                          You create the impact. You keep the rewards.
+                        </h3>
+                        <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#E9DAFF]">
+                          We build long-term partnerships with creators and community leaders who
+                          shape the growth of the OKNexus ecosystem — combining immediate cash
+                          commissions with vested $OKN token allocations.
+                        </p>
+                      </div>
+
+                      {/* Integrated 3-Metric Glass Strip */}
+                      <div className="grid grid-cols-3 gap-2 pt-1">
+                        <div className="rounded-xl border border-white/15 bg-black/25 px-2.5 py-2 backdrop-blur-sm">
+                          <div className="text-xs sm:text-sm font-black text-[#4EEDB2]">
+                            Up to 20%
+                          </div>
+                          <div className="text-[10px] font-semibold text-white/80">
+                            Cash Commission
+                          </div>
+                        </div>
+                        <div className="rounded-xl border border-white/15 bg-black/25 px-2.5 py-2 backdrop-blur-sm">
+                          <div className="text-xs sm:text-sm font-black text-white">
+                            Weekly
+                          </div>
+                          <div className="text-[10px] font-semibold text-white/80">
+                            USDT / USDC Payout
+                          </div>
+                        </div>
+                        <div className="rounded-xl border border-white/15 bg-black/25 px-2.5 py-2 backdrop-blur-sm">
+                          <div className="text-xs sm:text-sm font-black text-white">
+                            $OKN Pool
+                          </div>
+                          <div className="text-[10px] font-semibold text-white/80">
+                            Milestone Bonuses
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
-                  {/* The 3-Pillar Competitive Advantage */}
+                  {/* The 3-Pillar Competitive Advantage — Editorial Cards */}
                   <div className="space-y-2.5">
-                    <h4 className="text-xs font-extrabold tracking-wider text-[var(--mut)] uppercase">
-                      Why Creators Choose OKNexus
-                    </h4>
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-xs font-extrabold tracking-wider text-[var(--mut)] uppercase">
+                        Why Creators Choose OKNexus
+                      </h4>
+                      <span className="text-[11px] font-bold text-[#7A12F5] dark:text-[#C4B5FD]">
+                        3-Pillar Model
+                      </span>
+                    </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                      {AMBASSADOR_THREE_PILLARS.map((pillar) => (
-                        <div
-                          key={pillar.key}
-                          className="rounded-xl border border-[var(--line)] bg-[var(--s2)] p-3.5"
-                        >
-                          <div className="text-xs font-black tracking-wider text-[#7A12F5] dark:text-[#C4B5FD]">
-                            {pillar.label}
+                      {AMBASSADOR_THREE_PILLARS.map((pillar, idx) => {
+                        const badgeColors = [
+                          'bg-[#10B981]/15 text-[#10B981] border-[#10B981]/30',
+                          'bg-[#7A12F5]/15 text-[#7A12F5] dark:text-[#C4B5FD] border-[#7A12F5]/30',
+                          'bg-[#0EA5E9]/15 text-[#0EA5E9] border-[#0EA5E9]/30',
+                        ];
+                        return (
+                          <div
+                            key={pillar.key}
+                            className="rounded-2xl border border-[var(--line)] bg-[var(--s2)]/75 p-3.5 flex flex-col justify-between gap-2 shadow-2xs"
+                          >
+                            <div className="space-y-1.5">
+                              <span
+                                className={cn(
+                                  'inline-flex items-center rounded-lg border px-2 py-0.5 text-[10px] font-black tracking-wider uppercase',
+                                  badgeColors[idx % badgeColors.length],
+                                )}
+                              >
+                                {pillar.label}
+                              </span>
+                              <div className="text-xs sm:text-sm font-extrabold text-[var(--tx)]">
+                                {pillar.headline}
+                              </div>
+                            </div>
+                            <p className="text-xs leading-relaxed text-[var(--mut)]">
+                              {pillar.detail}
+                            </p>
                           </div>
-                          <div className="mt-1 text-sm font-extrabold text-[var(--tx)]">
-                            {pillar.headline}
-                          </div>
-                          <p className="mt-1 text-xs leading-relaxed text-[var(--mut)]">
-                            {pillar.detail}
-                          </p>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
 
                   {/* All 9 Rewards Included */}
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <h4 className="text-sm font-extrabold text-[var(--tx)]">
-                        Your Rewards Include
+                  <div className="rounded-2xl border border-[var(--line)] bg-[var(--s2)]/50 p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] pb-2.5">
+                      <h4 className="text-xs sm:text-sm font-extrabold text-[var(--tx)]">
+                        Your Partner Rewards Include
                       </h4>
-                      <span className="text-xs font-semibold text-[var(--mut)] tabular-nums">
-                        9 Partner Benefits
+                      <span className="rounded-full bg-[#7A12F5]/12 px-2.5 py-0.5 text-[11px] font-extrabold text-[#7A12F5] dark:text-[#C4B5FD] tabular-nums">
+                        9 Verified Perks
                       </span>
                     </div>
-                    <ul className="space-y-2">
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {AMBASSADOR_REWARDS_LIST.map((reward) => (
                         <li
                           key={reward}
-                          className="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--tx)]"
+                          className="flex items-start gap-2 text-xs text-[var(--tx)]"
                         >
-                          <span className="mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-full bg-[#7A12F5]/15 text-[#7A12F5] dark:text-[#C4B5FD]">
-                            <Check className="size-3 stroke-[2.8]" />
+                          <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-[#10B981]/15 text-[#10B981]">
+                            <Check className="size-2.5 stroke-[3]" />
                           </span>
-                          <span className="leading-snug">{reward}</span>
+                          <span className="leading-snug font-medium">{reward}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  {/* Founding Offer & Transparency Promise */}
-                  <div className="rounded-xl border border-[var(--line)] bg-[var(--s2)] p-4 space-y-1.5">
-                    <div className="text-xs font-extrabold text-[var(--tx)]">
-                      Your influence has value.
-                    </div>
-                    <p className="text-xs leading-relaxed text-[var(--mut)]">
-                      With OKNexus, that value translates into real cash earnings today and
-                      additional $OKN rewards for the growth you help create. Every approved
-                      ambassador sees exactly what they generated, what they earned, what is
-                      pending, what is available to withdraw, how many $OKN are allocated, and
-                      what unlocks their next reward.
-                    </p>
-                  </div>
-
-                  {/* Terms & Conditions Sections */}
-                  <div className="space-y-3 pt-1">
-                    <h4 className="text-sm font-extrabold text-[var(--tx)]">
+                  {/* Program Terms & Conditions */}
+                  <div className="space-y-2.5">
+                    <h4 className="text-xs font-extrabold tracking-wider text-[var(--mut)] uppercase">
                       Program Terms &amp; Conditions
                     </h4>
                     <div className="divide-y divide-[var(--line)] rounded-2xl border border-[var(--line)] bg-[var(--s2)]/60">
                       {AMBASSADOR_TERMS_SECTIONS.map((sec) => (
-                        <div key={sec.number} className="p-4 space-y-1">
+                        <div key={sec.number} className="p-3.5 sm:p-4 space-y-1">
                           <div className="text-xs sm:text-sm font-extrabold text-[var(--tx)]">
                             {sec.number}. {sec.title}
                           </div>
@@ -431,8 +472,8 @@ export function AmbassadorProgramModal() {
                   <div className="rounded-xl border border-[#7A12F5]/30 bg-[#7A12F5]/10 px-4 py-3 text-xs font-semibold text-[var(--tx)] flex items-center gap-2.5">
                     <ShieldCheck className="size-4 shrink-0 text-[#7A12F5] dark:text-[#C4B5FD]" />
                     <span>
-                      End of OKNexus Top Ambassador Program Terms. Click Accept below to proceed to
-                      your application.
+                      You have reached the end of the OKNexus Top Ambassador Program Terms. Click
+                      Accept below to continue.
                     </span>
                   </div>
                 </div>
@@ -690,102 +731,84 @@ export function AmbassadorProgramModal() {
 
             {/* ==================== STEP 3: SUBMISSION SUCCESS & OFFICIAL APPROVAL MESSAGE ==================== */}
             {mode === 'apply' && step === 'submitted' ? (
-              <div className="flex-1 overflow-y-auto px-5 py-6 space-y-5">
+              <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
                 {ambassador.status === 'approved' ? (
                   /* -------------------- OFFICIAL APPROVAL MESSAGE -------------------- */
                   <div
                     data-testid="ambassador-approval-message-card"
                     className="space-y-4"
                   >
-                    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#7A12F5] via-[#660CD9] to-[#4A00A8] p-5 text-white shadow-lg">
-                      <div className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-extrabold text-[#4EEDB2]">
-                        <CheckCircle2 className="size-3.5" />
-                        <span>Official Approval Confirmed</span>
-                      </div>
-
-                      <div className="mt-3 flex items-center gap-2.5">
-                        <h3 className="text-lg sm:text-xl font-extrabold tracking-tight text-white">
-                          Congratulations,{' '}
-                          {currentUserApp?.fullName || form.fullName || 'Top Ambassador'}!
-                        </h3>
+                    <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#7A12F5] via-[#660CD9] to-[#4A00A8] p-5 text-white shadow-lg">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-extrabold text-[#4EEDB2]">
+                          <CheckCircle2 className="size-3.5" />
+                          <span>Official Approval Confirmed</span>
+                        </span>
                         <AmbassadorVerifiedBadge size="sm" />
                       </div>
 
+                      <h3 className="mt-3 text-lg sm:text-xl font-extrabold tracking-tight text-white">
+                        Congratulations,{' '}
+                        {currentUserApp?.fullName || form.fullName || 'Top Ambassador'}!
+                      </h3>
+
                       <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#E9DAFF]">
-                        Your application to the OKNexus Top Ambassador Program has been officially
+                        Your application to the OKNexus Top Ambassador Program is officially
                         approved. Your Purple Verification Checkmark is now live across your profile
-                        and leaderboard, and your dedicated Ambassador Lounge is unlocked.
+                        and leaderboard, and the Ambassador Lounge is unlocked.
                       </p>
                     </div>
 
-                    {/* Personalized Compensation Offer Summary */}
-                    <div className="rounded-2xl border border-[var(--line)] bg-[var(--s2)] p-4 space-y-3">
-                      <div className="flex items-center justify-between border-b border-[var(--line)] pb-2.5">
-                        <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--mut)]">
-                          Your Approved Partner Offer
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#2FBD8E]/15 px-2.5 py-0.5 text-[11px] font-extrabold text-[#10B981]">
-                          <Check className="size-3" />
-                          <span>Active &amp; Verified</span>
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left">
-                        <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-3">
-                          <div className="text-[11px] font-semibold text-[var(--mut)]">
-                            Ambassador Tier
-                          </div>
-                          <div className="mt-0.5 flex items-center gap-1.5 text-sm font-extrabold text-[var(--tx)]">
-                            <span>
-                              {AMBASSADOR_TIER_CATALOG[ambassador.performance.tier].shortLabel} Tier
-                            </span>
-                            <AmbassadorVerifiedBadge size="xs" />
-                          </div>
+                    {/* 3-Box Bento Partner Offer Grid */}
+                    <div className="grid grid-cols-3 gap-2.5 text-left">
+                      <div className="rounded-2xl border border-[var(--line)] bg-[var(--s2)] p-3">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--mut)]">
+                          Partner Tier
                         </div>
-
-                        <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-3">
-                          <div className="text-[11px] font-semibold text-[var(--mut)]">
-                            Cash Commission
-                          </div>
-                          <div className="mt-0.5 text-sm font-extrabold text-[#10B981] tabular-nums">
-                            {ambassador.performance.commissionRatePct}% Verified Sales
-                          </div>
-                        </div>
-
-                        <div className="rounded-xl border border-[var(--line)] bg-[var(--s1)] p-3">
-                          <div className="text-[11px] font-semibold text-[var(--mut)]">
-                            Token Allocation
-                          </div>
-                          <div className="mt-0.5 text-sm font-extrabold text-[#7A12F5] dark:text-[#C4B5FD] tabular-nums">
-                            {formatCompactOkn(ambassador.performance.oknAllocated)}
-                          </div>
+                        <div className="mt-1 flex items-center gap-1 text-xs sm:text-sm font-extrabold text-[var(--tx)]">
+                          <span>
+                            {AMBASSADOR_TIER_CATALOG[ambassador.performance.tier].shortLabel}
+                          </span>
+                          <AmbassadorVerifiedBadge size="xs" />
                         </div>
                       </div>
 
-                      <ul className="space-y-1.5 pt-1 text-xs text-[var(--tx)]">
-                        <li className="flex items-center gap-2">
-                          <CheckCircle2 className="size-3.5 text-[#10B981] shrink-0" />
-                          <span>
-                            Purple Verification Checkmark activated on Profile &amp; Leaderboard
-                          </span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <CheckCircle2 className="size-3.5 text-[#10B981] shrink-0" />
-                          <span>
-                            Ambassador Lounge unlocked in your main navigation menu
-                          </span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <CheckCircle2 className="size-3.5 text-[#10B981] shrink-0" />
-                          <span>
-                            Weekly Monday USDT/USDC/BNB stablecoin payouts &amp; marketing creative
-                            kit ready
-                          </span>
-                        </li>
-                      </ul>
+                      <div className="rounded-2xl border border-[var(--line)] bg-[var(--s2)] p-3">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--mut)]">
+                          Cash Rate
+                        </div>
+                        <div className="mt-1 text-xs sm:text-sm font-extrabold text-[#10B981] tabular-nums">
+                          {ambassador.performance.commissionRatePct}% Commission
+                        </div>
+                      </div>
+
+                      <div className="rounded-2xl border border-[var(--line)] bg-[var(--s2)] p-3">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--mut)]">
+                          Token Pool
+                        </div>
+                        <div className="mt-1 text-xs sm:text-sm font-extrabold text-[#7A12F5] dark:text-[#C4B5FD] tabular-nums">
+                          {formatCompactOkn(ambassador.performance.oknAllocated)}
+                        </div>
+                      </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+                    {/* Unlocked Benefits Checklist */}
+                    <div className="rounded-2xl border border-[var(--line)] bg-[var(--s2)]/60 p-3.5 space-y-2 text-xs text-[var(--tx)]">
+                      <div className="flex items-center gap-2 font-semibold">
+                        <CheckCircle2 className="size-4 text-[#10B981] shrink-0" />
+                        <span>Purple Verification Checkmark active on Profile &amp; Leaderboard</span>
+                      </div>
+                      <div className="flex items-center gap-2 font-semibold">
+                        <CheckCircle2 className="size-4 text-[#10B981] shrink-0" />
+                        <span>Ambassador Lounge unlocked in your navigation menu</span>
+                      </div>
+                      <div className="flex items-center gap-2 font-semibold">
+                        <CheckCircle2 className="size-4 text-[#10B981] shrink-0" />
+                        <span>Weekly Monday USDT/USDC/BNB stablecoin payouts enabled</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2.5 pt-1">
                       <button
                         type="button"
                         onClick={() => setOpen(false)}
@@ -797,7 +820,7 @@ export function AmbassadorProgramModal() {
                         href="/app/ambassador-lounge"
                         onClick={() => setOpen(false)}
                         data-testid="ambassador-enter-lounge-btn"
-                        className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#7A12F5] px-5 text-xs sm:text-sm font-extrabold text-white shadow-[0_6px_18px_rgba(122,18,245,0.4)] hover:bg-[#8C38F7] transition-colors"
+                        className="inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A12F5] to-[#8C38F7] px-5 text-xs sm:text-sm font-extrabold text-white shadow-[0_6px_18px_rgba(122,18,245,0.4)] hover:brightness-110 transition-all"
                       >
                         <span>Enter Ambassador Lounge</span>
                         <ArrowRight className="size-4" />
@@ -810,65 +833,83 @@ export function AmbassadorProgramModal() {
                     data-testid="ambassador-submission-success-card"
                     className="space-y-4"
                   >
-                    <div className="rounded-2xl border border-[#10B981]/35 bg-[#10B981]/10 p-4 sm:p-5 text-left">
-                      <div className="flex items-start gap-3">
-                        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#10B981] text-white shadow-sm">
-                          <CheckCircle2 className="size-5" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#10B981]">
-                              Application Submitted Successfully
-                            </span>
-                            <span className="rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-2.5 py-0.5 text-[11px] font-extrabold text-[#F59E0B]">
-                              Pending Review
-                            </span>
-                          </div>
-                          <h3 className="mt-1 text-base sm:text-lg font-extrabold text-[var(--tx)]">
-                            Thank you for applying,{' '}
-                            {currentUserApp?.fullName || form.fullName || 'Creator'}!
-                          </h3>
-                          <p className="mt-1 text-xs sm:text-sm leading-relaxed text-[var(--mut)]">
-                            We have received your OKNexus Top Ambassador application and social
-                            channel links. Your profile status is now{' '}
-                            <strong className="text-[var(--tx)]">Pending Review</strong> while our
-                            ecosystem team prepares your personalized cash commission and $OKN
-                            allocation offer.
-                          </p>
-                        </div>
+                    {/* Hero Confirmation Banner — Clean layout with zero top clipping or wrapped badge collision */}
+                    <div className="relative overflow-hidden rounded-[22px] border border-[#7A12F5]/25 bg-gradient-to-br from-[#7A12F5]/[0.09] via-[var(--s2)] to-[var(--s2)] p-4 sm:p-5 text-left">
+                      <div className="flex items-center justify-between gap-2 mb-2.5">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10B981]/15 border border-[#10B981]/35 px-3 py-1 text-[11px] font-extrabold text-[#10B981]">
+                          <CheckCircle2 className="size-3.5" />
+                          <span>Submitted Successfully</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-2.5 py-1 text-[11px] font-extrabold text-[#F59E0B]">
+                          <Clock className="size-3" />
+                          <span>Pending Review</span>
+                        </span>
                       </div>
+
+                      <h3 className="text-base sm:text-lg font-extrabold tracking-tight text-[var(--tx)]">
+                        Thank you for applying,{' '}
+                        {currentUserApp?.fullName || form.fullName || 'Creator'}!
+                      </h3>
+                      <p className="mt-1 text-xs sm:text-sm leading-relaxed text-[var(--mut)]">
+                        Your OKNexus Top Ambassador application and social channel links are logged.
+                        Our partnership desk is preparing your personalized cash commission and $OKN
+                        allocation offer.
+                      </p>
                     </div>
 
-                    {/* Application Receipt & Next Steps */}
-                    <div className="rounded-2xl border border-[var(--line)] bg-[var(--s2)] p-4 space-y-2.5 text-xs">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[var(--mut)]">Applicant &amp; Contact</span>
-                        <span className="font-extrabold text-[var(--tx)] truncate max-w-[240px]">
-                          {currentUserApp?.fullName || form.fullName} ·{' '}
+                    {/* 2x2 Bento Receipt Grid — Stacked label + value in each card so zero horizontal collisions occur */}
+                    <div className="grid grid-cols-2 gap-2.5 text-left">
+                      <div className="rounded-2xl border border-[var(--line)] bg-[var(--s2)] p-3">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--mut)]">
+                          Applicant
+                        </div>
+                        <div className="mt-1 text-xs sm:text-sm font-extrabold text-[var(--tx)] truncate">
+                          {currentUserApp?.fullName || form.fullName}
+                        </div>
+                        <div className="text-[11px] font-medium text-[var(--mut)] truncate">
                           {currentUserApp?.email || form.email}
-                        </span>
+                        </div>
                       </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[var(--mut)]">Community Reach</span>
-                        <span className="font-bold text-[var(--tx)]">
+
+                      <div className="rounded-2xl border border-[var(--line)] bg-[var(--s2)] p-3">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--mut)]">
+                          Community Reach
+                        </div>
+                        <div className="mt-1 text-xs sm:text-sm font-extrabold text-[var(--tx)]">
                           {currentUserApp?.audienceReach || form.audienceReach}
-                        </span>
+                        </div>
+                        <div className="text-[11px] font-medium text-[#10B981]">
+                          Verified Channels Linked
+                        </div>
                       </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[var(--mut)]">Target Offer Package</span>
-                        <span className="font-extrabold text-[#7A12F5] dark:text-[#C4B5FD]">
-                          Up to 20% Cash + $OKN Pool
-                        </span>
+
+                      <div className="rounded-2xl border border-[var(--line)] bg-[var(--s2)] p-3">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--mut)]">
+                          Target Compensation
+                        </div>
+                        <div className="mt-1 text-xs sm:text-sm font-extrabold text-[#7A12F5] dark:text-[#C4B5FD]">
+                          Up to 20% Cash + $OKN
+                        </div>
+                        <div className="text-[11px] font-medium text-[var(--mut)]">
+                          Weekly USDT/USDC Payouts
+                        </div>
                       </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[var(--mut)]">Unlocks on Approval</span>
-                        <span className="font-bold text-[var(--tx)]">
-                          Purple Checkmark · Ambassador Lounge
-                        </span>
+
+                      <div className="rounded-2xl border border-[var(--line)] bg-[var(--s2)] p-3">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--mut)]">
+                          Unlocks on Approval
+                        </div>
+                        <div className="mt-1 flex items-center gap-1 text-xs sm:text-sm font-extrabold text-[var(--tx)]">
+                          <span>Purple Badge</span>
+                          <AmbassadorVerifiedBadge size="xs" />
+                        </div>
+                        <div className="text-[11px] font-medium text-[var(--mut)]">
+                          + Ambassador Lounge
+                        </div>
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => setStep('form')}
@@ -877,12 +918,12 @@ export function AmbassadorProgramModal() {
                         Edit Application
                       </button>
 
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={handleInstantApproveCurrentUser}
                           data-testid="ambassador-instant-approve-btn"
-                          className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#7A12F5] px-4 text-xs sm:text-sm font-extrabold text-white shadow-[0_6px_18px_rgba(122,18,245,0.35)] hover:bg-[#8C38F7] transition-all cursor-pointer"
+                          className="inline-flex h-10 sm:h-11 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A12F5] to-[#8C38F7] px-4 text-xs sm:text-sm font-extrabold text-white shadow-[0_6px_18px_rgba(122,18,245,0.35)] hover:brightness-110 transition-all cursor-pointer"
                         >
                           <CheckCircle2 className="size-4" />
                           <span>Verify &amp; Preview Approval</span>
@@ -890,7 +931,7 @@ export function AmbassadorProgramModal() {
                         <button
                           type="button"
                           onClick={() => setOpen(false)}
-                          className="inline-flex h-11 items-center rounded-xl border border-[var(--line)] bg-[var(--s2)] px-4 text-xs sm:text-sm font-bold text-[var(--tx)] hover:bg-[var(--line)]/50 transition-colors cursor-pointer"
+                          className="inline-flex h-10 sm:h-11 items-center rounded-xl border border-[var(--line)] bg-[var(--s2)] px-3.5 text-xs sm:text-sm font-bold text-[var(--tx)] hover:bg-[var(--line)]/50 transition-colors cursor-pointer"
                         >
                           Done
                         </button>

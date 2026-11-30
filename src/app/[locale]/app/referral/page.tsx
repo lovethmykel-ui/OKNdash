@@ -411,86 +411,124 @@ const DEFAULT_INVITED_FRIENDS: InvitedFriendRow[] = [
         </div>
       </div>
 
-      {/* 1B. OKNexus Top Ambassador Program CTA Strip (Light & Dark Mode Adaptive) */}
+      {/* 1B. OKNexus Top Ambassador Program Partner Card (Zero Truncation, Responsive Mobile + Desktop) */}
       <section
         aria-label="OKNexus Top Ambassador Program"
-        className="rounded-[24px] border border-[var(--line)] bg-[var(--s1)] p-4 sm:px-5 sm:py-4 text-[var(--tx)] shadow-sm flex items-center justify-between gap-3"
+        data-testid="referral-ambassador-card"
+        className="relative overflow-hidden rounded-[26px] border border-[#7A12F5]/25 bg-gradient-to-br from-[#7A12F5]/[0.07] via-[var(--s1)] to-[var(--s1)] p-4 sm:p-5 text-[var(--tx)] shadow-sm"
       >
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="flex items-center -space-x-2 shrink-0">
-            <div className="size-9 overflow-hidden rounded-full border-2 border-[var(--s1)] bg-[var(--s2)]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/ambassador-kit/avatars/solace.jpg"
-                alt=""
-                referrerPolicy="no-referrer"
-                className="size-full object-cover"
-              />
-            </div>
-            <div className="size-9 overflow-hidden rounded-full border-2 border-[var(--s1)] bg-[var(--s2)]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/ambassador-kit/avatars/kaito.jpg"
-                alt=""
-                referrerPolicy="no-referrer"
-                className="size-full object-cover"
-              />
-            </div>
-          </div>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-3 min-w-0 flex-1">
+            {/* Top row: Verified ambassador avatar stack + live status badge */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex items-center -space-x-2 shrink-0">
+                <div className="size-8 overflow-hidden rounded-full border-2 border-[var(--s1)] bg-[var(--s2)] shadow-xs">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/ambassador-kit/avatars/solace.jpg"
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="size-full object-cover"
+                  />
+                </div>
+                <div className="size-8 overflow-hidden rounded-full border-2 border-[var(--s1)] bg-[var(--s2)] shadow-xs">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/ambassador-kit/avatars/kaito.jpg"
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="size-full object-cover"
+                  />
+                </div>
+                <div className="size-8 overflow-hidden rounded-full border-2 border-[var(--s1)] bg-[var(--s2)] shadow-xs">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/ambassador-kit/avatars/elena.jpg"
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="size-full object-cover"
+                  />
+                </div>
+              </div>
 
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <h2 className="text-xs sm:text-sm font-extrabold tracking-tight text-[var(--tx)] truncate">
-                Top Ambassador Program
-              </h2>
               {isAmbassadorApproved ? (
-                <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#7A12F5]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#7A12F5]/30 bg-[#7A12F5]/12 px-3 py-1 text-[11px] font-extrabold text-[#7A12F5] dark:text-[#C4B5FD]">
                   <AmbassadorVerifiedBadge size="xs" />
-                  <span>{ambassador.performance.commissionRatePct}% Cash</span>
+                  <span>Verified · {ambassador.performance.commissionRatePct}% Cash Commission</span>
                 </span>
               ) : isAmbassadorPending ? (
-                <span className="text-[11px] font-extrabold text-[#F59E0B]">· Pending</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F59E0B]/35 bg-[#F59E0B]/15 px-3 py-1 text-[11px] font-extrabold text-[#F59E0B]">
+                  <Clock className="size-3" />
+                  <span>Application Pending Review</span>
+                </span>
               ) : (
-                <span className="text-[11px] font-extrabold text-[#10B981]">· Up to 20% Cash + $OKN</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/30 bg-[#10B981]/12 px-3 py-1 text-[11px] font-extrabold text-[#10B981]">
+                  <span>Up to 20% Cash + $OKN Allocations</span>
+                </span>
               )}
             </div>
-            <p className="text-[11px] text-[var(--mut)] truncate">
-              Weekly stablecoin payouts, $OKN allocations &amp; verified status
-            </p>
-          </div>
-        </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          {isAmbassadorApproved ? (
-            <Link
-              href="/app/ambassador-lounge"
-              data-testid="referral-open-lounge-btn"
-              className="inline-flex h-9 items-center justify-center gap-1 rounded-full bg-gradient-to-r from-[#7A12F5] to-[#8C38F7] px-3.5 text-xs font-extrabold text-white shadow-sm hover:brightness-110 transition-all whitespace-nowrap"
-            >
-              <span>Lounge</span>
-              <ArrowRight className="size-3.5" />
-            </Link>
-          ) : isAmbassadorPending ? (
-            <button
-              type="button"
-              onClick={() => openAmbassadorModal('apply')}
-              data-testid="referral-pending-ambassador-btn"
-              className="inline-flex h-9 items-center justify-center gap-1 rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-3.5 text-xs font-extrabold text-[#F59E0B] cursor-pointer whitespace-nowrap"
-            >
-              <Clock className="size-3.5" />
-              <span>Pending</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => openAmbassadorModal('apply')}
-              data-testid="referral-become-ambassador-btn"
-              className="inline-flex h-9 items-center justify-center gap-1 rounded-full bg-gradient-to-r from-[#7A12F5] to-[#8C38F7] px-3.5 text-xs font-extrabold text-white shadow-sm hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
-            >
-              <span>Become an Ambassador</span>
-              <ArrowRight className="size-3.5" />
-            </button>
-          )}
+            {/* Title & Description — Full width on mobile so zero words wrap vertically or truncate */}
+            <div className="space-y-1">
+              <div className="flex items-center gap-1.5">
+                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-[var(--tx)]">
+                  OKNexus Top Ambassador Program
+                </h2>
+                <AmbassadorVerifiedBadge size="xs" />
+              </div>
+              <p className="text-xs sm:text-sm text-[var(--mut)] leading-relaxed">
+                Partner with OKNexus to earn up to 20% verified cash commissions, weekly USDT/USDC
+                payouts, performance $OKN token allocations, and official verified status.
+              </p>
+            </div>
+
+            {/* 3 Feature Highlight Pills */}
+            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span className="rounded-lg border border-[var(--line)] bg-[var(--s2)] px-2.5 py-1 text-[11px] font-bold text-[var(--tx)]">
+                20% Cash Commission
+              </span>
+              <span className="rounded-lg border border-[var(--line)] bg-[var(--s2)] px-2.5 py-1 text-[11px] font-bold text-[var(--tx)]">
+                Weekly Stablecoin Payouts
+              </span>
+              <span className="rounded-lg border border-[var(--line)] bg-[var(--s2)] px-2.5 py-1 text-[11px] font-bold text-[#7A12F5] dark:text-[#C4B5FD]">
+                Purple Verified Checkmark
+              </span>
+            </div>
+          </div>
+
+          {/* CTA Button — Full-width on mobile, sleek pill on desktop */}
+          <div className="shrink-0 pt-1 md:pt-0">
+            {isAmbassadorApproved ? (
+              <Link
+                href="/app/ambassador-lounge"
+                data-testid="referral-open-lounge-btn"
+                className="inline-flex h-11 w-full md:w-auto items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#7A12F5] to-[#8C38F7] px-5 text-xs sm:text-sm font-extrabold text-white shadow-[0_6px_18px_rgba(122,18,245,0.35)] hover:brightness-110 transition-all whitespace-nowrap"
+              >
+                <span>Open Ambassador Lounge</span>
+                <ArrowRight className="size-4" />
+              </Link>
+            ) : isAmbassadorPending ? (
+              <button
+                type="button"
+                onClick={() => openAmbassadorModal('apply')}
+                data-testid="referral-pending-ambassador-btn"
+                className="inline-flex h-11 w-full md:w-auto items-center justify-center gap-2 rounded-2xl border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-5 text-xs sm:text-sm font-extrabold text-[#F59E0B] hover:bg-[#F59E0B]/25 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Clock className="size-4" />
+                <span>View Application Status</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openAmbassadorModal('apply')}
+                data-testid="referral-become-ambassador-btn"
+                className="inline-flex h-11 w-full md:w-auto items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#7A12F5] to-[#8C38F7] px-5 text-xs sm:text-sm font-extrabold text-white shadow-[0_6px_18px_rgba(122,18,245,0.35)] hover:brightness-110 active:scale-[0.99] transition-all cursor-pointer whitespace-nowrap"
+              >
+                <span>Become an Ambassador</span>
+                <ArrowRight className="size-4" />
+              </button>
+            )}
+          </div>
         </div>
       </section>
 

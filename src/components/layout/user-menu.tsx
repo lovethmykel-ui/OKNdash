@@ -18,7 +18,11 @@ import { useMe } from '@/lib/hooks/use-me';
 import { useHydrated } from '@/lib/hooks/use-hydrated';
 import { useAmbassadorState } from '@/lib/ambassador-store';
 import { AmbassadorVerifiedBadge } from '@/components/ambassador/verified-badge';
-import { BadgeCheck, LogOut, Settings, Users, Wallet } from 'lucide-react';
+import {
+  calculateUnreadSupportCount,
+  useSupportMessaging,
+} from '@/lib/support-messaging';
+import { BadgeCheck, Headphones, LogOut, Settings, Users, Wallet } from 'lucide-react';
 import type { MeUser } from '@/lib/api/client';
 import { cn } from '@/lib/utils';
 import { Link } from '@/i18n/navigation';
@@ -60,6 +64,10 @@ export function UserMenu() {
   const hydrated = useHydrated();
   const { data } = useMe();
   const ambassador = useAmbassadorState();
+  const support = useSupportMessaging();
+  const unreadSupportCount = hydrated
+    ? calculateUnreadSupportCount(support.tickets)
+    : 0;
   const isApprovedAmbassador = hydrated && ambassador.status === 'approved';
   const darkClass = useDarkClass();
   const realUser = hydrated ? (data?.user ?? null) : null;
@@ -143,6 +151,7 @@ export function UserMenu() {
         onClick={() => setOpen((prev) => !prev)}
         aria-label={t('openMenu')}
         aria-expanded={open}
+        data-testid="user-menu-trigger"
         className="relative group flex size-9 md:size-10 shrink-0 items-center justify-center rounded-full bg-[#7A12F5] text-white font-extrabold text-xs md:text-sm shadow-[0_0_12px_rgba(122,18,245,0.45)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
       >
         {user.photoUrl ? (
@@ -211,6 +220,22 @@ export function UserMenu() {
             >
               <Users className="size-4 text-[#09B4FF]" />
               <span>{t('referral')}</span>
+            </Link>
+            <Link
+              href="/app/support"
+              onClick={() => setOpen(false)}
+              data-testid="user-menu-support-btn"
+              className="flex items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[var(--tx)] hover:bg-[var(--s2)] transition-colors"
+            >
+              <span className="flex items-center gap-2.5">
+                <Headphones className="size-4 text-[#F59E0B]" />
+                <span>Support</span>
+              </span>
+              {unreadSupportCount > 0 ? (
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#7A12F5] px-1.5 text-[10px] font-black text-white tabular-nums">
+                  {unreadSupportCount}
+                </span>
+              ) : null}
             </Link>
             {isApprovedAmbassador ? (
               <Link

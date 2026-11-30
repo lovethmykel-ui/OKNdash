@@ -26,11 +26,6 @@
       "static/chunks/main-app.js",
       "static/chunks/app/[locale]/not-found.js"
     ],
-    "/[locale]/login/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/[locale]/login/page.js"
-    ],
     "/[locale]/app/layout": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
@@ -56,21 +51,6 @@
       "static/chunks/main-app.js",
       "static/chunks/app/[locale]/app/not-found.js"
     ],
-    "/[locale]/app/buy/loading": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/[locale]/app/buy/loading.js"
-    ],
-    "/[locale]/app/buy/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/[locale]/app/buy/page.js"
-    ],
-    "/api/auth/session/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/auth/session/route.js"
-    ],
     "/[locale]/app/portfolio/loading": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
@@ -81,15 +61,30 @@
       "static/chunks/main-app.js",
       "static/chunks/app/[locale]/app/portfolio/page.js"
     ],
-    "/[locale]/app/leaderboard/page": [
+    "/[locale]/login/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/[locale]/app/leaderboard/page.js"
+      "static/chunks/app/[locale]/login/page.js"
     ],
-    "/[locale]/app/ambassador-lounge/page": [
+    "/api/auth/session/route": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/[locale]/app/ambassador-lounge/page.js"
+      "static/chunks/app/api/auth/session/route.js"
+    ],
+    "/[locale]/app/referral/loading": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/[locale]/app/referral/loading.js"
+    ],
+    "/[locale]/app/referral/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/[locale]/app/referral/page.js"
+    ],
+    "/[locale]/app/support/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/[locale]/app/support/page.js"
     ]
   }
 }

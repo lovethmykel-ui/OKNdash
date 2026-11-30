@@ -16,6 +16,7 @@ import { useTranslations } from 'next-intl';
 import { OverviewView } from '@/components/dashboard/overview-view';
 import { ActivityLogView } from '@/components/dashboard/activity-log-view';
 import { MobilePortfolioHero } from '@/components/dashboard/mobile-portfolio-hero';
+import { AmbassadorHomePopup } from '@/components/ambassador/ambassador-home-popup';
 
 function TabParamSync({
   onTabChange,
@@ -38,6 +39,8 @@ export default function PortfolioPage() {
 
   return (
     <div className="space-y-4 md:space-y-6">
+      <AmbassadorHomePopup />
+
       {/* Mobile Card 1: Purple Hero Card at very top */}
       <div className="block md:hidden">
         <MobilePortfolioHero />

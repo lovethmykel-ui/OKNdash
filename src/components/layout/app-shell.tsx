@@ -55,9 +55,11 @@ export function AppShell({ area, navItems, isAdmin, roleLabel, children }: AppSh
   const title =
     pathname === '/app/ambassador-lounge'
       ? 'Ambassador Lounge'
-      : activeItem
-        ? (activeItem.labelKey ? t(`nav.${activeItem.labelKey}`) : (activeItem.label ?? ''))
-        : (pathname.startsWith('/admin') ? t('shell.admin') : t('shell.dashboard'));
+      : pathname === '/app/support'
+        ? 'Support'
+        : activeItem
+          ? (activeItem.labelKey ? t(`nav.${activeItem.labelKey}`) : (activeItem.label ?? ''))
+          : (pathname.startsWith('/admin') ? t('shell.admin') : t('shell.dashboard'));
 
   const hydrated = useHydrated();
   const [open, setOpen] = useState(true);

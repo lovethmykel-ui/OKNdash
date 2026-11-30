@@ -27,6 +27,7 @@ import {
   Gift,
   GitMerge,
   GraduationCap,
+  Headphones,
   Coins,
   Home,
   LayoutDashboard,
@@ -93,6 +94,7 @@ const ICONS: Record<string, LucideIcon> = {
   '/app/learn': GraduationCap,
   '/app/wallet': Wallet,
   '/app/referral': Users,
+  '/app/support': Headphones,
   '/app/settings': Settings,
   '/admin': LayoutDashboard,
   '/admin/token': Coins,
@@ -175,13 +177,21 @@ export function OknSidebar({ area, navItems, isAdmin, roleLabel }: OknSidebarPro
   const closeMobile = () => setOpenMobile(false);
 
   const isApprovedAmbassador = area === 'app' && hydrated && ambassador.status === 'approved';
+  const baseAppNavItems: OknNavItem[] =
+    area === 'app'
+      ? navItems.flatMap((item) =>
+          item.href === '/app/settings'
+            ? [{ href: '/app/support', label: 'Support' }, item]
+            : [item],
+        )
+      : [...navItems];
   const effectiveNavItems: OknNavItem[] = isApprovedAmbassador
-    ? navItems.flatMap((item) =>
+    ? baseAppNavItems.flatMap((item) =>
         item.href === '/app/leaderboard'
           ? [item, { href: '/app/ambassador-lounge', label: 'Ambassador Lounge' }]
           : [item],
       )
-    : [...navItems];
+    : baseAppNavItems;
 
   const filtered = query
     ? effectiveNavItems.filter((i) => resolveLabel(i).toLowerCase().includes(query.trim().toLowerCase()))
