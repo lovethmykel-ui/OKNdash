@@ -132,6 +132,14 @@ const nextConfig: NextConfig = {
         source: '/news',
         destination: '/app/news',
       },
+      {
+        source: '/support',
+        destination: '/app/support',
+      },
+      {
+        source: '/ambassador-lounge',
+        destination: '/app/ambassador-lounge',
+      },
     ];
   },
   webpack: (config, { dev }) => {

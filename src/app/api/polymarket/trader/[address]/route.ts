@@ -46,12 +46,12 @@ export async function GET(
   const [posRes, activityRes] = await Promise.allSettled([
     fetch(posUrl.toString(), {
       headers: { Accept: 'application/json' },
-      next: { revalidate: 30 },
+      cache: 'no-store',
       signal: AbortSignal.timeout(7000),
     }),
     fetch(activityUrl.toString(), {
       headers: { Accept: 'application/json' },
-      next: { revalidate: 30 },
+      cache: 'no-store',
       signal: AbortSignal.timeout(7000),
     }),
   ]);

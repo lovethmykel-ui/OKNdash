@@ -31,15 +31,55 @@ const VALID_CATEGORIES = new Set<LeaderboardCategory>([
 const VALID_SORTS = new Set<LeaderboardSort>(['pnl', 'volume']);
 
 const POLYMARKET_LEADERBOARD_ENDPOINT = 'https://data-api.polymarket.com/v2/leaderboard';
+const UPSTREAM_CACHE_TTL_MS = 60_000;
 
-async function safeParseJson<T>(res: Response): Promise<T | null> {
-  try {
-    const raw = await res.text();
-    if (!raw) return null;
-    return JSON.parse(raw) as T;
-  } catch {
-    return null;
+interface CachedJsonEntry {
+  expiresAt: number;
+  status: number;
+  ok: boolean;
+  data: unknown;
+}
+
+const upstreamJsonCache = new Map<string, CachedJsonEntry>();
+
+async function fetchUpstreamJson<T>(url: string): Promise<{ ok: boolean; status: number; data: T | null }> {
+  const now = Date.now();
+  const cached = upstreamJsonCache.get(url);
+  if (cached && cached.expiresAt > now) {
+    return { ok: cached.ok, status: cached.status, data: cached.data as T | null };
   }
+
+  const res = await fetch(url, {
+    headers: { Accept: 'application/json' },
+    cache: 'no-store',
+    signal: AbortSignal.timeout(8000),
+  });
+
+  let data: T | null = null;
+  if (res.ok) {
+    try {
+      const raw = await res.text();
+      if (raw) {
+        data = JSON.parse(raw) as T;
+      }
+    } catch {
+      data = null;
+    }
+  }
+
+  if (res.ok && data !== null) {
+    if (upstreamJsonCache.size > 100) {
+      upstreamJsonCache.clear();
+    }
+    upstreamJsonCache.set(url, {
+      expiresAt: now + UPSTREAM_CACHE_TTL_MS,
+      status: res.status,
+      ok: true,
+      data,
+    });
+  }
+
+  return { ok: res.ok, status: res.status, data };
 }
 
 export async function GET(req: NextRequest) {
@@ -76,13 +116,15 @@ export async function GET(req: NextRequest) {
   try {
     const isExactAddress = isValidEvmAddress(search);
 
-    const requests: Promise<Response>[] = [
-      fetch(upstreamUrl.toString(), {
-        headers: { Accept: 'application/json' },
-        next: { revalidate: 60 },
-        signal: AbortSignal.timeout(8000),
-      }),
-    ];
+    const listPromise = fetchUpstreamJson<{ data?: RawPolymarketV2LeaderboardRow[] }>(
+      upstreamUrl.toString(),
+    );
+
+    let userPromise: Promise<{
+      ok: boolean;
+      status: number;
+      data: { data?: RawPolymarketV2LeaderboardRow & { rank_pnl?: number; rank_volume?: number } } | null;
+    }> | null = null;
 
     if (isExactAddress) {
       const userUrl = new URL(POLYMARKET_LEADERBOARD_ENDPOINT);
@@ -92,16 +134,12 @@ export async function GET(req: NextRequest) {
         userUrl.searchParams.set('category', apiCategory);
       }
       userUrl.searchParams.set('user', search);
-      requests.push(
-        fetch(userUrl.toString(), {
-          headers: { Accept: 'application/json' },
-          next: { revalidate: 60 },
-          signal: AbortSignal.timeout(8000),
-        }),
-      );
+      userPromise = fetchUpstreamJson<{
+        data?: RawPolymarketV2LeaderboardRow & { rank_pnl?: number; rank_volume?: number };
+      }>(userUrl.toString());
     }
 
-    const [listRes, userRes] = await Promise.all(requests);
+    const [listRes, userRes] = await Promise.all([listPromise, userPromise ?? Promise.resolve(null)]);
     if (!listRes || !listRes.ok) {
       return NextResponse.json(
         {
@@ -112,9 +150,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const payload = await safeParseJson<{
-      data?: RawPolymarketV2LeaderboardRow[];
-    }>(listRes);
+    const payload = listRes.data;
 
     if (!payload || !Array.isArray(payload.data)) {
       return NextResponse.json(
@@ -132,9 +168,7 @@ export async function GET(req: NextRequest) {
     );
 
     if (isExactAddress && userRes?.ok) {
-      const userPayload = await safeParseJson<{
-        data?: RawPolymarketV2LeaderboardRow & { rank_pnl?: number; rank_volume?: number };
-      }>(userRes);
+      const userPayload = userRes.data;
       if (userPayload?.data) {
         const directRow = normalizePolymarketV2Row({
           ...userPayload.data,
