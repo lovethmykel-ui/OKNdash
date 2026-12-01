@@ -18,11 +18,7 @@ import { useMe } from '@/lib/hooks/use-me';
 import { useHydrated } from '@/lib/hooks/use-hydrated';
 import { useAmbassadorState } from '@/lib/ambassador-store';
 import { AmbassadorVerifiedBadge } from '@/components/ambassador/verified-badge';
-import {
-  calculateUnreadSupportCount,
-  useSupportMessaging,
-} from '@/lib/support-messaging';
-import { BadgeCheck, Headphones, LogOut, Settings, Users, Wallet } from 'lucide-react';
+import { BadgeCheck, ExternalLink, Headphones, LogOut, Settings, Users, Wallet } from 'lucide-react';
 import type { MeUser } from '@/lib/api/client';
 import { cn } from '@/lib/utils';
 import { Link } from '@/i18n/navigation';
@@ -64,10 +60,6 @@ export function UserMenu() {
   const hydrated = useHydrated();
   const { data } = useMe();
   const ambassador = useAmbassadorState();
-  const support = useSupportMessaging();
-  const unreadSupportCount = hydrated
-    ? calculateUnreadSupportCount(support.tickets)
-    : 0;
   const isApprovedAmbassador = hydrated && ambassador.status === 'approved';
   const darkClass = useDarkClass();
   const realUser = hydrated ? (data?.user ?? null) : null;
@@ -221,8 +213,10 @@ export function UserMenu() {
               <Users className="size-4 text-[#09B4FF]" />
               <span>{t('referral')}</span>
             </Link>
-            <Link
-              href="/app/support"
+            <a
+              href="https://t.me/OKNexus_support_bot"
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={() => setOpen(false)}
               data-testid="user-menu-support-btn"
               className="flex items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[var(--tx)] hover:bg-[var(--s2)] transition-colors"
@@ -231,12 +225,8 @@ export function UserMenu() {
                 <Headphones className="size-4 text-[#F59E0B]" />
                 <span>Support</span>
               </span>
-              {unreadSupportCount > 0 ? (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#7A12F5] px-1.5 text-[10px] font-black text-white tabular-nums">
-                  {unreadSupportCount}
-                </span>
-              ) : null}
-            </Link>
+              <ExternalLink className="size-3.5 text-[var(--mut)]" />
+            </a>
             {isApprovedAmbassador ? (
               <Link
                 href="/app/ambassador-lounge"

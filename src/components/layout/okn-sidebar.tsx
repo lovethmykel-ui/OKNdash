@@ -24,6 +24,7 @@ import {
   BadgeCheck,
   BarChart3,
   Bot,
+  ExternalLink,
   Gift,
   GitMerge,
   GraduationCap,
@@ -71,10 +72,13 @@ import { useAmbassadorState } from '@/lib/ambassador-store';
 import { AmbassadorVerifiedBadge } from '@/components/ambassador/verified-badge';
 import { cn } from '@/lib/utils';
 
+export const TELEGRAM_SUPPORT_BOT_URL = 'https://t.me/OKNexus_support_bot';
+
 export interface OknNavItem {
   href: string;
   label?: string; // literal label (admin items)
   labelKey?: string; // translation key under dashboard.nav (app items)
+  external?: boolean;
 }
 
 const ICONS: Record<string, LucideIcon> = {
@@ -94,7 +98,7 @@ const ICONS: Record<string, LucideIcon> = {
   '/app/learn': GraduationCap,
   '/app/wallet': Wallet,
   '/app/referral': Users,
-  '/app/support': Headphones,
+  [TELEGRAM_SUPPORT_BOT_URL]: Headphones,
   '/app/settings': Settings,
   '/admin': LayoutDashboard,
   '/admin/token': Coins,
@@ -181,7 +185,7 @@ export function OknSidebar({ area, navItems, isAdmin, roleLabel }: OknSidebarPro
     area === 'app'
       ? navItems.flatMap((item) =>
           item.href === '/app/settings'
-            ? [{ href: '/app/support', label: 'Support' }, item]
+            ? [{ href: TELEGRAM_SUPPORT_BOT_URL, label: 'Support', external: true }, item]
             : [item],
         )
       : [...navItems];
@@ -279,7 +283,61 @@ export function OknSidebar({ area, navItems, isAdmin, roleLabel }: OknSidebarPro
                 const label = resolveLabel(item);
                 const isPolymarket = item.href === '/app/polymarket-agent';
                 const isBuy = item.href === '/app/buy';
-                const isActive = pathname === item.href;
+                const isExternal = Boolean(item.external || item.href.startsWith('http'));
+                const isActive = !isExternal && pathname === item.href;
+
+                const innerContent = (
+                  <>
+                    {isPolymarket ? (
+                      <Image
+                        src="/polymarket.png"
+                        alt="Polymarket"
+                        width={18}
+                        height={18}
+                        className="size-[18px] shrink-0 rounded-full object-contain shadow-[0_2px_8px_rgba(9,180,255,0.3)]"
+                      />
+                    ) : isBuy ? (
+                      <span className="okn-cart-wiggle relative inline-flex items-center justify-center shrink-0">
+                        <ShoppingCart
+                          className={cn('size-[18px]', isActive && '!text-white !stroke-white')}
+                          style={isActive ? { color: '#ffffff', stroke: '#ffffff' } : undefined}
+                        />
+                        <span
+                          className={cn(
+                            'absolute -top-1 -right-1 size-1.5 rounded-full animate-ping',
+                            isActive ? 'bg-[#FFD60A]' : 'bg-[#09B4FF]',
+                          )}
+                        />
+                        <span
+                          className={cn(
+                            'absolute -top-1 -right-1 size-1.5 rounded-full',
+                            isActive ? 'bg-[#FFD60A]' : 'bg-[#09B4FF]',
+                          )}
+                        />
+                      </span>
+                    ) : (
+                      <Icon
+                        className={cn('size-[18px] shrink-0', isActive && '!text-white !stroke-white')}
+                        style={isActive ? { color: '#ffffff', stroke: '#ffffff' } : undefined}
+                      />
+                    )}
+                    <span
+                      className={cn(
+                        'flex-1 truncate text-[13px]',
+                        isActive && '!text-white',
+                      )}
+                      style={isActive ? { color: '#ffffff' } : undefined}
+                    >
+                      {label}
+                    </span>
+                    {item.href === '/app/ambassador-lounge' && !isActive ? (
+                      <AmbassadorVerifiedBadge size="xs" />
+                    ) : null}
+                    {isExternal ? (
+                      <ExternalLink className="size-3.5 shrink-0 text-[var(--mut)]" />
+                    ) : null}
+                  </>
+                );
 
                 return (
                   <SidebarMenuItem key={item.href}>
@@ -289,58 +347,27 @@ export function OknSidebar({ area, navItems, isAdmin, roleLabel }: OknSidebarPro
                       tooltip={label}
                       className={ITEM_CLASSES}
                     >
-                      <Link
-                        href={bareAppHref(item.href) as never}
-                        onClick={closeMobile}
-                        className={cn('gap-2.5 px-3', isActive && '!text-white')}
-                        style={isActive ? { color: '#ffffff' } : undefined}
-                      >
-                        {isPolymarket ? (
-                          <Image
-                            src="/polymarket.png"
-                            alt="Polymarket"
-                            width={18}
-                            height={18}
-                            className="size-[18px] shrink-0 rounded-full object-contain shadow-[0_2px_8px_rgba(9,180,255,0.3)]"
-                          />
-                        ) : isBuy ? (
-                          <span className="okn-cart-wiggle relative inline-flex items-center justify-center shrink-0">
-                            <ShoppingCart
-                              className={cn('size-[18px]', isActive && '!text-white !stroke-white')}
-                              style={isActive ? { color: '#ffffff', stroke: '#ffffff' } : undefined}
-                            />
-                            <span
-                              className={cn(
-                                'absolute -top-1 -right-1 size-1.5 rounded-full animate-ping',
-                                isActive ? 'bg-[#FFD60A]' : 'bg-[#09B4FF]',
-                              )}
-                            />
-                            <span
-                              className={cn(
-                                'absolute -top-1 -right-1 size-1.5 rounded-full',
-                                isActive ? 'bg-[#FFD60A]' : 'bg-[#09B4FF]',
-                              )}
-                            />
-                          </span>
-                        ) : (
-                          <Icon
-                            className={cn('size-[18px] shrink-0', isActive && '!text-white !stroke-white')}
-                            style={isActive ? { color: '#ffffff', stroke: '#ffffff' } : undefined}
-                          />
-                        )}
-                        <span
-                          className={cn(
-                            'flex-1 truncate text-[13px]',
-                            isActive && '!text-white',
-                          )}
+                      {isExternal ? (
+                        <a
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={closeMobile}
+                          data-testid="sidebar-support-btn"
+                          className="gap-2.5 px-3"
+                        >
+                          {innerContent}
+                        </a>
+                      ) : (
+                        <Link
+                          href={bareAppHref(item.href) as never}
+                          onClick={closeMobile}
+                          className={cn('gap-2.5 px-3', isActive && '!text-white')}
                           style={isActive ? { color: '#ffffff' } : undefined}
                         >
-                          {label}
-                        </span>
-                        {item.href === '/app/ambassador-lounge' && !isActive ? (
-                          <AmbassadorVerifiedBadge size="xs" />
-                        ) : null}
-                      </Link>
+                          {innerContent}
+                        </Link>
+                      )}
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 );

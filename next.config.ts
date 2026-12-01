@@ -133,10 +133,6 @@ const nextConfig: NextConfig = {
         destination: '/app/news',
       },
       {
-        source: '/support',
-        destination: '/app/support',
-      },
-      {
         source: '/ambassador-lounge',
         destination: '/app/ambassador-lounge',
       },
