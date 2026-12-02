@@ -184,19 +184,19 @@ export function PortfolioView() {
                   icon={Users}
                   label={t('level1')}
                   value={portfolio.data?.referralLevels.l1 ?? 0}
-                  level="Tier 1 (10%)"
+                  level="Tier 1 (5%)"
                 />
                 <LevelStat
                   icon={Users}
                   label={t('level2')}
                   value={portfolio.data?.referralLevels.l2 ?? 0}
-                  level="Tier 2 (6%)"
+                  level="Tier 2 (10%)"
                 />
                 <LevelStat
                   icon={Users}
                   label={t('level3')}
                   value={portfolio.data?.referralLevels.l3 ?? 0}
-                  level="Tier 3 (4%)"
+                  level="Tier 3 (15%)"
                 />
               </div>
               <p className="mt-5 text-xs font-medium text-[var(--mut)]">{t('downlineNote')}</p>

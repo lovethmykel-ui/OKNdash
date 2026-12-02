@@ -161,7 +161,7 @@ export function parseShareCardQueryParams(
       ? [
           { label: 'Invites', value: '14' },
           { label: 'BNB Earned', value: '0.238 BNB' },
-          { label: 'Commission', value: '12.5%' },
+          { label: 'Commission', value: '10%' },
         ]
       : variant === 'profile'
         ? [
@@ -429,7 +429,7 @@ export function buildShareCardModel(
       subMetrics: [
         { label: 'Invites', value: `${user.inviteCount}` },
         { label: 'BNB Earned', value: '0.238 BNB' },
-        { label: 'Commission', value: '12.5%' },
+        { label: 'Commission', value: '10%' },
       ],
       shareSummary: `I've earned ${formatCurrencyCompact(endVal)} in OKNexus Partner Rewards across ${user.inviteCount} invites. Join with code ${user.referralCode}.`,
     };

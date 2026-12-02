@@ -3,17 +3,20 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
+  ArrowUpRight,
   Check,
   Copy,
   Download,
   Eye,
   EyeOff,
   Link2,
-  Send,
-  Share,
+  Moon,
+  Share2,
+  Sun,
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTheme } from '@/components/layout/area-theme';
 import { useMe } from '@/lib/hooks/use-me';
 import { useClaimEligibility } from '@/lib/hooks/use-claim';
 import { useReferral } from '@/lib/hooks/use-referral';
@@ -73,6 +76,32 @@ const TAB_LABELS: Record<ShareCardVariant, string> = {
   profile: 'Profile',
 };
 
+function XLogoMark({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
+function TelegramLogoMark({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M21.426 3.553a1.25 1.25 0 0 0-1.335-.18L2.697 10.67c-.953.4-.907 1.766.071 2.1l4.385 1.503 1.685 5.293c.262.823 1.326 1.045 1.894.396l2.49-2.847 4.442 3.25c.723.529 1.75.144 1.944-.73l2.927-13.21a1.25 1.25 0 0 0-.109-2.872Zm-4.088 4.478-7.292 6.578a.6.6 0 0 0-.185.324l-.357 2.52-.978-3.073a.6.6 0 0 1 .26-.692l8.215-5.158c.32-.2.652.177.337.501Z" />
+    </svg>
+  );
+}
+
 export function ShareCardModal({
   open,
   initialVariant,
@@ -84,6 +113,7 @@ export function ShareCardModal({
   const prefersReducedMotion = useReducedMotion();
   const reduceMotion = hydrated && Boolean(prefersReducedMotion);
   const gradientId = useId();
+  const { theme: appTheme } = useTheme();
 
   const me = useMe();
   const eligibility = useClaimEligibility();
@@ -95,17 +125,20 @@ export function ShareCardModal({
   const [timeframe, setTimeframe] = useState<ShareCardTimeframe>('24h');
   const [unit, setUnit] = useState<ShareCardUnit>('usd');
   const [showRefCode, setShowRefCode] = useState(true);
+  const [envTheme, setEnvTheme] = useState<'light' | 'dark'>(appTheme);
   const [busyAction, setBusyAction] = useState<'share' | 'copy' | 'save' | 'x' | 'telegram' | null>(null);
   const [copiedImage, setCopiedImage] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const preparedCardRef = useRef<{ key: string; blob: Blob; file: File } | null>(null);
 
-  // Sync active tab and custom override whenever modal opens
+  // Sync active tab, custom override, and environment theme whenever modal opens or app theme changes
   useEffect(() => {
     if (open) {
       setVariant(initialVariant);
       setOverride(initialOverride ?? null);
+      setEnvTheme(appTheme);
     }
-  }, [open, initialVariant, initialOverride]);
+  }, [open, initialVariant, initialOverride, appTheme]);
 
   // Escape key closes modal + lock body scroll while open
   useEffect(() => {
@@ -409,13 +442,16 @@ export function ShareCardModal({
   const handleCopyShareLink = async () => {
     try {
       await navigator.clipboard.writeText(socialPayload.fullCaption);
+      setCopiedLink(true);
       toast.success('Caption & shareable card link copied');
+      window.setTimeout(() => setCopiedLink(false), 2000);
     } catch {
       toast.info('Share text ready');
     }
   };
 
   const accentStroke = model.isPositive ? '#18E074' : '#FF5A5F';
+  const isDarkEnv = envTheme === 'dark';
 
   return (
     <AnimatePresence>
@@ -425,34 +461,87 @@ export function ShareCardModal({
           aria-modal="true"
           aria-label="OKN Share Card"
           data-testid="share-card-modal"
+          data-env-theme={envTheme}
           initial={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-[120] flex flex-col justify-between bg-[#05060D]/96 px-4 pt-[max(16px,env(safe-area-inset-top,16px))] pb-[max(24px,env(safe-area-inset-bottom,24px))] text-white backdrop-blur-xl overflow-y-auto"
+          className={cn(
+            'fixed inset-0 z-[120] flex flex-col justify-between px-4 pt-[max(16px,env(safe-area-inset-top,16px))] pb-[max(24px,env(safe-area-inset-bottom,24px))] backdrop-blur-xl overflow-y-auto',
+            isDarkEnv
+              ? 'bg-[#05060D]/96 text-white'
+              : 'bg-[#F4F2FA]/96 text-[#15121F]',
+          )}
         >
-          {/* Top Bar: Capture indicator (if triggered via screenshot) + Close button */}
-          <div className="mx-auto flex w-full max-w-[390px] items-center justify-between">
-            <span className="text-[11px] font-medium tracking-wide text-white/45">
+          {/* Subtle Ambient Studio Glow Behind the Dark Card */}
+          <div
+            aria-hidden="true"
+            className={cn(
+              'pointer-events-none fixed inset-0 -z-10',
+              isDarkEnv
+                ? 'bg-[radial-gradient(620px_380px_at_50%_38%,rgba(122,18,245,0.22),transparent_70%)]'
+                : 'bg-[radial-gradient(640px_400px_at_50%_38%,rgba(122,18,245,0.12),transparent_70%)]',
+            )}
+          />
+
+          {/* Top Bar: Capture indicator + Environment Light/Dark toggle + Close button */}
+          <div className="mx-auto flex w-full max-w-[390px] items-center justify-between gap-2">
+            <span
+              className={cn(
+                'text-[11px] font-semibold tracking-wide',
+                isDarkEnv ? 'text-white/50' : 'text-[#6B6482]',
+              )}
+            >
               {triggerSource === 'screenshot' ? 'Screenshot card ready' : 'Shareable snapshot'}
             </span>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close share card"
-              className="flex size-10 items-center justify-center rounded-full text-white/65 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
-            >
-              <X className="size-5" />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                data-testid="share-env-theme-toggle"
+                onClick={() => setEnvTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+                aria-label={isDarkEnv ? 'Switch backdrop to light mode' : 'Switch backdrop to dark mode'}
+                className={cn(
+                  'inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[11px] font-bold cursor-pointer whitespace-nowrap active:scale-95 transition-transform',
+                  isDarkEnv
+                    ? 'border-white/12 bg-white/[0.06] text-white/85 hover:bg-white/12 hover:text-white'
+                    : 'border-[#E2DCF0] bg-white text-[#15121F] shadow-[0_2px_8px_rgba(21,18,31,0.06)] hover:bg-[#FAF8FF]',
+                )}
+              >
+                {isDarkEnv ? (
+                  <>
+                    <Sun className="size-3.5 text-amber-300" />
+                    <span>Light</span>
+                  </>
+                ) : (
+                  <>
+                    <Moon className="size-3.5 text-[#7A12F5]" />
+                    <span>Dark</span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close share card"
+                className={cn(
+                  'flex size-9 items-center justify-center rounded-full border cursor-pointer active:scale-95 transition-transform',
+                  isDarkEnv
+                    ? 'border-white/12 bg-white/[0.06] text-white/80 hover:bg-white/12 hover:text-white'
+                    : 'border-[#E2DCF0] bg-white text-[#4A4460] shadow-[0_2px_8px_rgba(21,18,31,0.06)] hover:bg-[#FAF8FF] hover:text-[#15121F]',
+                )}
+              >
+                <X className="size-4.5" />
+              </button>
+            </div>
           </div>
 
-          {/* Center Stack: Tabs + Framed Card + Compact Controls */}
-          <div className="mx-auto my-auto flex w-full max-w-[372px] flex-col items-center py-3">
-            {/* Horizontal Category Tabs (Modeled cleanly on reference) */}
+          {/* Center Stack: Tabs + Always-Dark Framed Card + Controls + Upgraded Share Deck */}
+          <div className="mx-auto my-auto flex w-full max-w-[376px] flex-col items-center py-3">
+            {/* Horizontal Category Tabs */}
             <div
               role="tablist"
               aria-label="Share card view"
-              className="mb-5 flex items-center justify-center gap-6"
+              className="mb-4 flex items-center justify-center gap-6"
             >
               {SHARE_CARD_VARIANTS.map((key) => {
                 const active = variant === key;
@@ -467,26 +556,44 @@ export function ShareCardModal({
                       setOverride(null);
                     }}
                     className={cn(
-                      'relative pb-1.5 text-[15px] font-bold tracking-tight transition-colors cursor-pointer whitespace-nowrap',
-                      active ? 'text-white' : 'text-white/40 hover:text-white/70',
+                      'relative pb-1.5 text-[15px] font-bold tracking-tight cursor-pointer whitespace-nowrap',
+                      isDarkEnv
+                        ? active
+                          ? 'text-white'
+                          : 'text-white/45 hover:text-white/80'
+                        : active
+                          ? 'text-[#15121F]'
+                          : 'text-[#6B6482] hover:text-[#15121F]',
                     )}
                   >
                     {TAB_LABELS[key]}
                     {active ? (
-                      <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-white" />
+                      <span
+                        className={cn(
+                          'absolute inset-x-0 bottom-0 h-[2.5px] rounded-full',
+                          isDarkEnv
+                            ? 'bg-gradient-to-r from-[#A855F7] to-[#38BDF8]'
+                            : 'bg-[#7A12F5]',
+                        )}
+                      />
                     ) : null}
                   </button>
                 );
               })}
             </div>
 
-            {/* Framed Share Card */}
+            {/* Framed Share Card — Permanently Dark Obsidian in Both Environments */}
             <motion.div
               key={`${variant}-${timeframe}-${unit}-${override?.badgeLabel ?? 'default'}`}
               initial={reduceMotion ? false : { opacity: 0.9, y: 6, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="w-full rounded-[24px] bg-gradient-to-br from-[#7A12F5] via-[#5B3DF5] to-[#2563EB] p-[4px] shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+              className={cn(
+                'w-full rounded-[24px] bg-gradient-to-br from-[#7A12F5] via-[#5B3DF5] to-[#2563EB] p-[4px]',
+                isDarkEnv
+                  ? 'shadow-[0_28px_68px_rgba(0,0,0,0.72)]'
+                  : 'shadow-[0_24px_54px_rgba(32,16,74,0.24)]',
+              )}
             >
               {/* Inner Dark Surface */}
               <div className="relative overflow-hidden rounded-[20px] bg-[#090B12] px-5 pt-5 pb-4 border border-white/[0.06]">
@@ -664,9 +771,16 @@ export function ShareCardModal({
             </motion.div>
 
             {/* Compact Segmented Controls Row (24h/7d/30d | $/% | Ref code) */}
-            <div className="mt-5 flex w-full flex-wrap items-center justify-center gap-2">
+            <div className="mt-4 flex w-full flex-wrap items-center justify-center gap-2">
               {/* Timeframe Segment */}
-              <div className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] p-1">
+              <div
+                className={cn(
+                  'inline-flex items-center rounded-full border p-1',
+                  isDarkEnv
+                    ? 'border-white/10 bg-white/[0.05]'
+                    : 'border-[#E2DCF0] bg-white shadow-[0_2px_8px_rgba(21,18,31,0.05)]',
+                )}
+              >
                 {SHARE_CARD_TIMEFRAMES.map((tf) => {
                   const active = timeframe === tf;
                   return (
@@ -675,10 +789,14 @@ export function ShareCardModal({
                       type="button"
                       onClick={() => setTimeframe(tf)}
                       className={cn(
-                        'min-h-[32px] rounded-full px-3 text-xs font-bold transition-colors cursor-pointer',
-                        active
-                          ? 'bg-white/14 text-white'
-                          : 'text-white/45 hover:text-white/80',
+                        'min-h-[30px] rounded-full px-3 text-xs font-bold cursor-pointer',
+                        isDarkEnv
+                          ? active
+                            ? 'bg-white text-[#090B12] shadow-2xs'
+                            : 'text-white/55 hover:text-white/90'
+                          : active
+                            ? 'bg-[#15121F] text-white shadow-2xs'
+                            : 'text-[#6B6482] hover:text-[#15121F]',
                       )}
                     >
                       {tf}
@@ -688,7 +806,14 @@ export function ShareCardModal({
               </div>
 
               {/* Unit Toggle ($ | %) */}
-              <div className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] p-1">
+              <div
+                className={cn(
+                  'inline-flex items-center rounded-full border p-1',
+                  isDarkEnv
+                    ? 'border-white/10 bg-white/[0.05]'
+                    : 'border-[#E2DCF0] bg-white shadow-[0_2px_8px_rgba(21,18,31,0.05)]',
+                )}
+              >
                 {(['usd', 'pct'] as const).map((mode) => {
                   const active = unit === mode;
                   return (
@@ -698,10 +823,14 @@ export function ShareCardModal({
                       aria-label={mode === 'usd' ? 'Show dollar amount' : 'Show percentage'}
                       onClick={() => setUnit(mode)}
                       className={cn(
-                        'min-h-[32px] min-w-[34px] rounded-full px-2.5 text-xs font-bold transition-colors cursor-pointer',
-                        active
-                          ? 'bg-white/14 text-white'
-                          : 'text-white/45 hover:text-white/80',
+                        'min-h-[30px] min-w-[32px] rounded-full px-2.5 text-xs font-bold cursor-pointer',
+                        isDarkEnv
+                          ? active
+                            ? 'bg-white text-[#090B12] shadow-2xs'
+                            : 'text-white/55 hover:text-white/90'
+                          : active
+                            ? 'bg-[#15121F] text-white shadow-2xs'
+                            : 'text-[#6B6482] hover:text-[#15121F]',
                       )}
                     >
                       {mode === 'usd' ? '$' : '%'}
@@ -716,10 +845,14 @@ export function ShareCardModal({
                 onClick={() => setShowRefCode((prev) => !prev)}
                 aria-pressed={showRefCode}
                 className={cn(
-                  'inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors cursor-pointer',
-                  showRefCode
-                    ? 'border-white/15 bg-white/[0.07] text-white'
-                    : 'border-white/10 bg-white/[0.03] text-white/45 hover:text-white/80',
+                  'inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold cursor-pointer whitespace-nowrap active:scale-[0.98] transition-transform',
+                  isDarkEnv
+                    ? showRefCode
+                      ? 'border-[#A855F7]/40 bg-[#7A12F5]/20 text-white'
+                      : 'border-white/10 bg-white/[0.04] text-white/50 hover:text-white/85'
+                    : showRefCode
+                      ? 'border-[#7A12F5]/30 bg-[#7A12F5]/10 text-[#6812D6]'
+                      : 'border-[#E2DCF0] bg-white text-[#6B6482] hover:text-[#15121F]',
                 )}
               >
                 {showRefCode ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
@@ -727,91 +860,175 @@ export function ShareCardModal({
               </button>
             </div>
 
-            {/* Direct Social Media Share Strip (Post on X, Telegram, Copy Link — attaches Card Image + Text) */}
-            <div className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.05] p-2">
-              <button
-                type="button"
-                data-testid="share-post-x-link"
-                data-share-url={socialPayload.xShareUrl}
-                aria-label="Share card image and text on X"
-                disabled={busyAction !== null}
-                onClick={() => void handlePlatformShare('x')}
-                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/16 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
-              >
-                <span>Post on X</span>
-              </button>
-              <button
-                type="button"
-                data-testid="share-telegram-link"
-                data-share-url={socialPayload.telegramShareUrl}
-                aria-label="Share card image and text on Telegram"
-                disabled={busyAction !== null}
-                onClick={() => void handlePlatformShare('telegram')}
-                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#229ED9]/25 px-3 text-xs font-bold text-[#7AD5FF] hover:bg-[#229ED9]/35 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
-              >
-                <Send className="size-3.5" />
-                <span>Telegram</span>
-              </button>
-              <button
-                type="button"
-                data-testid="share-copy-link-btn"
-                onClick={() => void handleCopyShareLink()}
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/16 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <Link2 className="size-3.5" />
-                <span>Copy link</span>
-              </button>
+            {/* Upgraded Share Action Deck */}
+            <div className="mt-4 w-full space-y-2.5">
+              {/* Row 1: Primary Brand Share Buttons (Official X & Telegram Marks) */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  data-testid="share-post-x-link"
+                  data-share-url={socialPayload.xShareUrl}
+                  aria-label="Share card image and text on X"
+                  disabled={busyAction !== null}
+                  onClick={() => void handlePlatformShare('x')}
+                  className={cn(
+                    'group relative inline-flex h-12 items-center justify-between rounded-2xl px-4 text-[13px] font-extrabold tracking-tight transition-transform duration-150 active:scale-[0.98] cursor-pointer disabled:opacity-50 whitespace-nowrap',
+                    isDarkEnv
+                      ? 'bg-white text-[#090B12] shadow-[0_10px_24px_rgba(255,255,255,0.14)] ring-1 ring-white/25 hover:bg-white/92'
+                      : 'bg-[#0E1016] text-white shadow-[0_10px_24px_rgba(14,16,22,0.22)] ring-1 ring-black/10 hover:bg-[#1B1E2A]',
+                  )}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <span
+                      className={cn(
+                        'flex size-7 items-center justify-center rounded-lg',
+                        isDarkEnv ? 'bg-[#090B12]/10 text-[#090B12]' : 'bg-white/12 text-white',
+                      )}
+                    >
+                      <XLogoMark className="size-3.5" />
+                    </span>
+                    <span>Post on X</span>
+                  </span>
+                  <ArrowUpRight className="size-4 opacity-55 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="share-telegram-link"
+                  data-share-url={socialPayload.telegramShareUrl}
+                  aria-label="Share card image and text on Telegram"
+                  disabled={busyAction !== null}
+                  onClick={() => void handlePlatformShare('telegram')}
+                  className="group relative inline-flex h-12 items-center justify-between rounded-2xl bg-gradient-to-r from-[#26A5E4] to-[#1A8CD8] px-4 text-[13px] font-extrabold tracking-tight text-white shadow-[0_10px_24px_rgba(34,158,217,0.34)] ring-1 ring-[#72CEFA]/35 transition-transform duration-150 hover:brightness-110 active:scale-[0.98] cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <span className="flex size-7 items-center justify-center rounded-lg bg-white/18 text-white">
+                      <TelegramLogoMark className="size-4" />
+                    </span>
+                    <span>Telegram</span>
+                  </span>
+                  <ArrowUpRight className="size-4 opacity-75 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </button>
+              </div>
+
+              {/* Row 2: Precision Tactile Utility Action Tiles */}
+              <div className="grid grid-cols-4 gap-2">
+                <button
+                  type="button"
+                  data-testid="share-native-btn"
+                  aria-label="Share card image and text"
+                  onClick={() => void handleNativeShare()}
+                  disabled={busyAction !== null}
+                  className={cn(
+                    'group flex flex-col items-center justify-center gap-1.5 rounded-2xl border px-1.5 py-2.5 transition-transform duration-150 active:scale-[0.97] cursor-pointer disabled:opacity-50',
+                    isDarkEnv
+                      ? 'border-white/10 bg-white/[0.06] text-white hover:border-[#A855F7]/40 hover:bg-white/[0.11]'
+                      : 'border-[#E2DCF0] bg-white text-[#15121F] shadow-[0_4px_12px_rgba(21,18,31,0.05)] hover:border-[#7A12F5]/40 hover:bg-[#FAF8FF]',
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'flex size-8 items-center justify-center rounded-xl transition-transform group-hover:scale-105',
+                      isDarkEnv
+                        ? 'bg-[#7A12F5]/22 text-[#C4A6FF]'
+                        : 'bg-[#7A12F5]/12 text-[#7A12F5]',
+                    )}
+                  >
+                    <Share2 className="size-4" />
+                  </span>
+                  <span className="text-[11px] font-bold tracking-tight whitespace-nowrap">
+                    Share
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="share-copy-image-btn"
+                  onClick={() => void handleCopyImage()}
+                  disabled={busyAction !== null}
+                  className={cn(
+                    'group flex flex-col items-center justify-center gap-1.5 rounded-2xl border px-1.5 py-2.5 transition-transform duration-150 active:scale-[0.97] cursor-pointer disabled:opacity-50',
+                    isDarkEnv
+                      ? 'border-white/10 bg-white/[0.06] text-white hover:border-indigo-400/40 hover:bg-white/[0.11]'
+                      : 'border-[#E2DCF0] bg-white text-[#15121F] shadow-[0_4px_12px_rgba(21,18,31,0.05)] hover:border-indigo-500/40 hover:bg-[#FAF8FF]',
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'flex size-8 items-center justify-center rounded-xl transition-transform group-hover:scale-105',
+                      copiedImage
+                        ? 'bg-emerald-500/20 text-emerald-500 dark:text-[#34D399]'
+                        : isDarkEnv
+                          ? 'bg-indigo-500/22 text-indigo-300'
+                          : 'bg-indigo-500/12 text-indigo-600',
+                    )}
+                  >
+                    {copiedImage ? <Check className="size-4" /> : <Copy className="size-4" />}
+                  </span>
+                  <span className="text-[11px] font-bold tracking-tight whitespace-nowrap">
+                    {copiedImage ? 'Copied' : 'Copy Card'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="share-save-image-btn"
+                  onClick={() => void handleSaveImage()}
+                  disabled={busyAction !== null}
+                  className={cn(
+                    'group flex flex-col items-center justify-center gap-1.5 rounded-2xl border px-1.5 py-2.5 transition-transform duration-150 active:scale-[0.97] cursor-pointer disabled:opacity-50',
+                    isDarkEnv
+                      ? 'border-white/10 bg-white/[0.06] text-white hover:border-emerald-400/40 hover:bg-white/[0.11]'
+                      : 'border-[#E2DCF0] bg-white text-[#15121F] shadow-[0_4px_12px_rgba(21,18,31,0.05)] hover:border-emerald-500/40 hover:bg-[#FAF8FF]',
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'flex size-8 items-center justify-center rounded-xl transition-transform group-hover:scale-105',
+                      isDarkEnv
+                        ? 'bg-emerald-500/20 text-[#34D399]'
+                        : 'bg-emerald-500/12 text-emerald-600',
+                    )}
+                  >
+                    <Download className="size-4" />
+                  </span>
+                  <span className="text-[11px] font-bold tracking-tight whitespace-nowrap">
+                    Save PNG
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="share-copy-link-btn"
+                  onClick={() => void handleCopyShareLink()}
+                  className={cn(
+                    'group flex flex-col items-center justify-center gap-1.5 rounded-2xl border px-1.5 py-2.5 transition-transform duration-150 active:scale-[0.97] cursor-pointer',
+                    isDarkEnv
+                      ? 'border-white/10 bg-white/[0.06] text-white hover:border-sky-400/40 hover:bg-white/[0.11]'
+                      : 'border-[#E2DCF0] bg-white text-[#15121F] shadow-[0_4px_12px_rgba(21,18,31,0.05)] hover:border-sky-500/40 hover:bg-[#FAF8FF]',
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'flex size-8 items-center justify-center rounded-xl transition-transform group-hover:scale-105',
+                      copiedLink
+                        ? 'bg-emerald-500/20 text-emerald-500 dark:text-[#34D399]'
+                        : isDarkEnv
+                          ? 'bg-sky-500/20 text-[#38BDF8]'
+                          : 'bg-sky-500/12 text-sky-600',
+                    )}
+                  >
+                    {copiedLink ? <Check className="size-4" /> : <Link2 className="size-4" />}
+                  </span>
+                  <span className="text-[11px] font-bold tracking-tight whitespace-nowrap">
+                    {copiedLink ? 'Copied' : 'Copy Link'}
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Bottom Thumb-Zone Circular Action Buttons */}
-          <div className="mx-auto flex w-full max-w-[340px] items-start justify-center gap-8 pt-2">
-            <button
-              type="button"
-              data-testid="share-native-btn"
-              aria-label="Share card image and text"
-              onClick={() => void handleNativeShare()}
-              disabled={busyAction !== null}
-              className="group flex flex-col items-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              <span className="flex size-13 items-center justify-center rounded-full border border-white/12 bg-white/[0.08] text-white group-hover:bg-white/14 group-active:scale-95 transition-all">
-                <Share className="size-5" />
-              </span>
-              <span className="text-xs font-semibold text-white/85">Share</span>
-            </button>
-
-            <button
-              type="button"
-              data-testid="share-copy-image-btn"
-              onClick={() => void handleCopyImage()}
-              disabled={busyAction !== null}
-              className="group flex flex-col items-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              <span className="flex size-13 items-center justify-center rounded-full border border-white/12 bg-white/[0.08] text-white group-hover:bg-white/14 group-active:scale-95 transition-all">
-                {copiedImage ? (
-                  <Check className="size-5 text-[#18E074]" />
-                ) : (
-                  <Copy className="size-5" />
-                )}
-              </span>
-              <span className="text-xs font-semibold text-white/85">
-                {copiedImage ? 'Copied' : 'Copy image'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              data-testid="share-save-image-btn"
-              onClick={() => void handleSaveImage()}
-              disabled={busyAction !== null}
-              className="group flex flex-col items-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              <span className="flex size-13 items-center justify-center rounded-full border border-white/12 bg-white/[0.08] text-white group-hover:bg-white/14 group-active:scale-95 transition-all">
-                <Download className="size-5" />
-              </span>
-              <span className="text-xs font-semibold text-white/85">Save</span>
-            </button>
-          </div>
+          <div aria-hidden="true" className="h-2 shrink-0" />
         </motion.div>
       ) : null}
     </AnimatePresence>

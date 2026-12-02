@@ -74,7 +74,7 @@ const INVITED_FRIENDS_META: Record<
 const PARTNER_PERKS = [
   {
     icon: Coins,
-    title: '10–15% Direct Cash Payouts',
+    title: '5–15% Direct Cash Payouts',
     desc: 'Instant BNB & USDT commissions on every referral presale purchase from our $200,000 partner pool.',
     accent: 'text-[#2FBD8E] bg-[#2FBD8E]/15 border-[#2FBD8E]/30',
   },
@@ -280,7 +280,7 @@ const DEFAULT_INVITED_FRIENDS: InvitedFriendRow[] = [
                 <span>Partner · Tier 2</span>
               </span>
               <h1 className="mt-1.5 text-xl font-black tracking-tight text-white sm:text-2xl">
-                Invite &amp; Earn 12.5% BNB
+                Invite &amp; Earn 10% BNB
               </h1>
             </div>
 
@@ -298,7 +298,7 @@ const DEFAULT_INVITED_FRIENDS: InvitedFriendRow[] = [
           <div className="grid grid-cols-3 gap-2">
             <div className="rounded-xl border border-white/15 bg-black/20 px-2.5 py-2 backdrop-blur-md">
               <div className="num text-sm sm:text-lg font-black text-white leading-tight">
-                10–15%
+                5–15%
               </div>
               <div className="text-[10px] font-semibold text-purple-100/85 mt-0.5">
                 Cash Rate
@@ -378,9 +378,10 @@ const DEFAULT_INVITED_FRIENDS: InvitedFriendRow[] = [
                 onClick={() => openShareCard('referrals', 'button')}
                 aria-label="Generate referral share card"
                 data-testid="referral-share-card-btn"
-                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 active:scale-95 transition-all cursor-pointer"
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/15 px-3 text-xs font-extrabold text-white shadow-xs backdrop-blur-md hover:bg-white/25 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
               >
-                <Share2 className="size-3.5" />
+                <Share2 className="size-3.5 shrink-0" />
+                <span>Share Card</span>
               </button>
 
               <a
@@ -587,9 +588,9 @@ const DEFAULT_INVITED_FRIENDS: InvitedFriendRow[] = [
 
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--s2)] p-3.5 sm:p-4">
             <div className="text-[11px] sm:text-xs font-bold text-[var(--mut)]">Commission Rate</div>
-            <div className="num text-xl sm:text-2xl font-extrabold text-[var(--tx)] mt-1">12.5%</div>
+            <div className="num text-xl sm:text-2xl font-extrabold text-[var(--tx)] mt-1">10%</div>
             <div className="text-[11px] font-bold text-[#7A12F5] dark:text-[#C9A6FF] mt-1">
-              Next tier: 15.0% BNB
+              Next tier: 15% BNB
             </div>
           </div>
 
@@ -832,7 +833,7 @@ const DEFAULT_INVITED_FRIENDS: InvitedFriendRow[] = [
               <span className="text-[11px] font-semibold text-[var(--mut)]">0–5 Buyers</span>
             </div>
             <div className="flex items-baseline justify-between pt-1">
-              <span className="num text-xl font-black text-[var(--tx)]">10% BNB</span>
+              <span className="num text-xl font-black text-[var(--tx)]">5% BNB</span>
               <span className="num text-xs font-extrabold text-[#09B4FF]">+10% L1 Pts</span>
             </div>
           </div>
@@ -846,7 +847,7 @@ const DEFAULT_INVITED_FRIENDS: InvitedFriendRow[] = [
             </div>
             <div className="flex items-baseline justify-between pt-1">
               <span className="num text-xl font-black text-[#7A12F5] dark:text-[#C9A6FF]">
-                12.5% BNB
+                10% BNB
               </span>
               <span className="num text-xs font-extrabold text-[#09B4FF]">+5% L2 Pts</span>
             </div>

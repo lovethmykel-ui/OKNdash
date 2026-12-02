@@ -52,7 +52,7 @@ export const ACTIVITY_TRANSACTIONS: readonly ActivityTransaction[] = [
   {
     id: 'tx-ref-1',
     title: 'Partner Referral Payout',
-    subtitle: 'Tier 1 · 12.5% instant commission',
+    subtitle: 'Tier 2 · 10% instant commission',
     category: 'referral',
     date: 'Nov 1, 2026',
     asset: 'BNB',

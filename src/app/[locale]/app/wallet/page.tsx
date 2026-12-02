@@ -309,7 +309,7 @@ export default function WalletPage() {
       category: 'rewards' as const,
       name: 'Partner Commission Vault',
       subtitle: '14 Active Referrals · Instant BNB/USDT',
-      badge: '12.5% Tier 2',
+      badge: '10% Tier 2',
       badgeTone: 'text-[#2FBD8E] bg-[#2FBD8E]/12 border-[#2FBD8E]/30',
       amount: '0.238 BNB',
       usd: '$142.50',

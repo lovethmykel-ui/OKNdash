@@ -42,9 +42,9 @@ const PICTURE_AD_CAMPAIGNS: readonly PictureAdCampaign[] = [
   },
   {
     id: 'partner-bnb-vault',
-    title: 'Partner Vault — Earn 12.5% Instant BNB Payouts',
+    title: 'Partner Vault — Earn 5–15% Instant BNB Payouts',
     imageSrc: '/assets/campaigns/popup-bnb-partner.jpg',
-    imageAlt: 'Partner Vault: Earn 12.5% BNB Instant On-Chain Referral Payouts',
+    imageAlt: 'Partner Vault: Earn 5–15% BNB Instant On-Chain Referral Payouts',
     href: '/app/referral',
   },
 ] as const;

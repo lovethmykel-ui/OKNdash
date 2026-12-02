@@ -21,7 +21,7 @@ const DEMO_USER: ShareCardUserInput = {
   okPoints: 135,
   streakDays: 6,
   inviteCount: 14,
-  tierLabel: 'Tier 2 · 12.5%',
+  tierLabel: 'Tier 2 · 10%',
 };
 
 describe('share-card logic & ShareCardOverride', () => {
@@ -79,6 +79,10 @@ describe('share-card logic & ShareCardOverride', () => {
     assert.equal(parsed.referralCode, 'OKN9912');
     assert.equal(parsed.showRefCode, true);
     assert.equal(parsed.subMetrics.length, 3);
+    assert.equal(
+      model.subMetrics.find((metric) => metric.label === 'Commission')?.value,
+      '10%',
+    );
 
     const sanitized = parseShareCardQueryParams({
       v: 'unknown',

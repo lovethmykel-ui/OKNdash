@@ -62,7 +62,7 @@ const AD_SLIDES: readonly Web3AdSlide[] = [
     id: 'partner-referrals',
     href: '/app/referral',
     ariaLabel: 'Invite friends and earn BNB payouts',
-    headline: 'Invite friends & earn 12.5% instant BNB payouts.',
+    headline: 'Invite friends & earn up to 15% instant BNB payouts.',
     ctaLabel: 'Invite now',
     bgStyle: 'linear-gradient(135deg, #04241D 0%, #09493A 56%, #031B16 100%)',
     ctaBg: '#0FA971',
@@ -315,10 +315,10 @@ function MetalVaultCardArtwork() {
       </div>
 
       <div aria-hidden="true" className="pointer-events-none relative z-10 w-[44%] shrink-0">
-        {/* Crisp Floating Brushed-Gold 12.5% Yield Stamp Overlapping Top-Left of Card */}
+        {/* Crisp Floating Brushed-Gold 5–15% Yield Stamp Overlapping Top-Left of Card */}
         <div className="absolute left-[2px] top-[0px] z-30 flex items-center gap-1 rounded-[8px] border border-[#FDE68A]/70 bg-gradient-to-r from-[#F3BA2F] via-[#F7CC55] to-[#E5A71C] px-2 py-[3px] text-[#091813] shadow-[0_6px_16px_rgba(0,0,0,0.42)] rotate-[5deg]">
           <span className="text-[8.5px] font-black tracking-tight tabular-nums leading-none">
-            12.5%
+            5–15%
           </span>
           <span className="text-[6.5px] font-extrabold uppercase tracking-wider leading-none opacity-85">
             BNB
