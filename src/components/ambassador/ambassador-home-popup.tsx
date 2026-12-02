@@ -15,7 +15,7 @@ import { X } from 'lucide-react';
 import { openAmbassadorModal } from '@/lib/ambassador-store';
 import { useHydrated } from '@/lib/hooks/use-hydrated';
 
-const POPUP_DISMISSED_KEY = 'okn-ambassador-login-popup-dismissed-v2';
+const POPUP_DISMISSED_KEY = 'okn-ambassador-login-popup-dismissed-v3';
 
 export function AmbassadorHomePopup() {
   const hydrated = useHydrated();
@@ -80,12 +80,12 @@ export function AmbassadorHomePopup() {
               onClick={handlePosterClick}
               data-testid="ambassador-home-popup-image-cta"
               aria-label="Become an OKNexus Top Ambassador"
-              className="group block w-fit max-w-full overflow-hidden rounded-[26px] shadow-[0_28px_72px_rgba(0,0,0,0.8)] ring-1 ring-white/20 transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              className="group block w-fit max-w-full overflow-hidden rounded-[26px] shadow-[0_28px_72px_rgba(11,8,26,0.88),0_0_40px_rgba(122,18,245,0.22)] ring-1 ring-violet-300/25 transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/ambassador-kit/ambassador-login-popup-v2.jpg"
-                alt="Become a Top Ambassador — Earn up to 20% Cash + $OKN Allocations. Become Ambassador."
+                src="/ambassador-kit/ambassador-login-popup-v3.jpg"
+                alt="Become a Top Ambassador! 20% Cash + $OKN Allocations — Join & earn weekly allocations. Get started now!"
                 referrerPolicy="no-referrer"
                 className="block max-h-[calc(100dvh-124px)] w-auto max-w-full h-auto object-contain select-none"
               />
