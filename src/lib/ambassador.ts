@@ -166,7 +166,7 @@ export const AMBASSADOR_TIER_CATALOG: Record<
   elite: {
     label: 'Elite Ambassador',
     shortLabel: 'Elite',
-    commissionRange: '12% – 15%',
+    commissionRange: '10% – 15%',
     defaultRatePct: 14,
     defaultOkn: 50000,
     minVolumeUsd: 0,
@@ -201,7 +201,7 @@ export const AMBASSADOR_TERMS_SECTIONS = [
   {
     number: '02',
     title: 'Cash Commissions (Up to 20%) & Weekly Stablecoin Withdrawals',
-    body: 'Approved ambassadors earn between 12% and 20% direct cash commission on verified presale and ecosystem purchases attributed to their unique tracking code. Verified balances become eligible for weekly stablecoin withdrawals (USDT, USDC, or BNB) every Monday once the 7-day anti-fraud settlement window clears.',
+    body: 'Approved ambassadors earn between 10% and 20% direct cash commission on verified presale and ecosystem purchases attributed to their unique tracking code. Verified balances become eligible for weekly stablecoin withdrawals (USDT, USDC, or BNB) every Monday once the 7-day anti-fraud settlement window clears.',
   },
   {
     number: '03',
