@@ -13,7 +13,6 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
-  Share2,
   SlidersHorizontal,
   Star,
 } from 'lucide-react';
@@ -22,6 +21,7 @@ import { useMe } from '@/lib/hooks/use-me';
 import { useHydrated } from '@/lib/hooks/use-hydrated';
 import { OknWatermark } from '@/components/ui/okn-watermark';
 import { openShareCard } from '@/components/share/share-card-modal';
+import { ShareIconButton } from '@/components/share/share-icon-button';
 import { AmbassadorVerifiedBadge } from '@/components/ambassador/verified-badge';
 import {
   AMBASSADOR_TIER_CATALOG,
@@ -266,15 +266,12 @@ export default function LeaderboardPage() {
                   : '$0'}
               </div>
             </div>
-            <button
-              type="button"
+            <ShareIconButton
               onClick={handleShareRank}
-              aria-label="Share ambassador rank card"
-              className="inline-flex h-8 items-center justify-center gap-1 rounded-xl bg-white/15 px-2.5 text-[11px] font-extrabold text-white ring-1 ring-inset ring-white/20 hover:bg-white/25 active:scale-95 transition-all cursor-pointer"
-            >
-              <Share2 className="size-3.5" />
-              <span className="hidden sm:inline">Share</span>
-            </button>
+              ariaLabel="Share ambassador rank card"
+              surface="hero"
+              size="md"
+            />
           </div>
         </div>
       </div>

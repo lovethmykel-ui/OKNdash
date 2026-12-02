@@ -22,7 +22,6 @@ import {
   Gift,
   QrCode,
   RefreshCw,
-  Share2,
   ShieldCheck,
   ShoppingCart,
   Users,
@@ -39,6 +38,7 @@ import { OknWatermark } from '@/components/ui/okn-watermark';
 import { AnimatedCounter } from '@/components/ui/animated-counter';
 import { EyeToggleIcon, MaskedBalance } from '@/components/ui/masked-balance';
 import { openShareCard } from '@/components/share/share-card-modal';
+import { ShareIconButton } from '@/components/share/share-icon-button';
 import { useHydrated } from '@/lib/hooks/use-hydrated';
 import { formatPoints, formatWei } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -443,16 +443,14 @@ export default function WalletPage() {
             >
               <EyeToggleIcon hidden={hideBalance} className="size-3.5" />
             </button>
-            <button
-              type="button"
+            <ShareIconButton
               onClick={() => openShareCard('portfolio', 'button')}
-              data-testid="wallet-share-vault-btn"
-              aria-label="Share BSC Custody Vault balance"
-              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-white/18 px-3 text-xs font-extrabold text-white ring-1 ring-inset ring-white/25 hover:bg-white/28 active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Share2 className="size-3.5 shrink-0" />
-              <span>Share</span>
-            </button>
+              testId="wallet-share-vault-btn"
+              ariaLabel="Share BSC Custody Vault balance"
+              surface="hero"
+              size="md"
+              className="rounded-full"
+            />
           </div>
 
           {/* Copyable Wallet Pill + Switch Demo Wallet */}
@@ -600,8 +598,7 @@ export default function WalletPage() {
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-[var(--mut)] truncate">Liquid On-Chain</span>
             <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
+              <ShareIconButton
                 onClick={() =>
                   openShareCard('portfolio', 'button', {
                     badgeLabel: 'BNB Smart Chain',
@@ -615,13 +612,11 @@ export default function WalletPage() {
                     shareSummary: 'Holding 1.45 BNB ($870.00) in my OKNexus BSC Custody Vault!',
                   })
                 }
-                data-testid="asset-card-share-btn"
-                aria-label="Share Liquid On-Chain BNB balance"
-                className="inline-flex items-center gap-1 rounded-lg bg-[var(--s2)] px-2 py-1 text-[10.5px] font-bold text-[var(--tx)] ring-1 ring-inset ring-[var(--line)] hover:ring-[#7A12F5]/50 hover:text-[#7A12F5] dark:hover:text-[#C9A6FF] transition-all cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <Share2 className="size-3 shrink-0" />
-                <span>Share</span>
-              </button>
+                testId="asset-card-share-btn"
+                ariaLabel="Share Liquid On-Chain BNB balance"
+                surface="surface"
+                size="sm"
+              />
               <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#F3BA2F]/15">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/bnb-logo.png" alt="BNB" className="size-4.5 object-contain" />
@@ -644,8 +639,7 @@ export default function WalletPage() {
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-[var(--mut)] truncate">Presale $OKN</span>
             <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
+              <ShareIconButton
                 onClick={() =>
                   openShareCard('portfolio', 'button', {
                     badgeLabel: 'Presale $OKN',
@@ -659,13 +653,11 @@ export default function WalletPage() {
                     shareSummary: `Allocated ${oknDisplay} ($416.00) in OKNexus Stage 1 Presale!`,
                   })
                 }
-                data-testid="asset-card-share-btn"
-                aria-label="Share Presale $OKN balance"
-                className="inline-flex items-center gap-1 rounded-lg bg-[var(--s2)] px-2 py-1 text-[10.5px] font-bold text-[var(--tx)] ring-1 ring-inset ring-[var(--line)] hover:ring-[#7A12F5]/50 hover:text-[#7A12F5] dark:hover:text-[#C9A6FF] transition-all cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <Share2 className="size-3 shrink-0" />
-                <span>Share</span>
-              </button>
+                testId="asset-card-share-btn"
+                ariaLabel="Share Presale $OKN balance"
+                surface="surface"
+                size="sm"
+              />
               <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#7A12F5]/15">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/okn-logo.png" alt="$OKN" className="size-5 object-contain" />
@@ -688,16 +680,13 @@ export default function WalletPage() {
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-[var(--mut)] truncate">Partner Vault</span>
             <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
+              <ShareIconButton
                 onClick={() => openShareCard('referrals', 'button')}
-                data-testid="asset-card-share-btn"
-                aria-label="Share Partner Vault balance"
-                className="inline-flex items-center gap-1 rounded-lg bg-[var(--s2)] px-2 py-1 text-[10.5px] font-bold text-[var(--tx)] ring-1 ring-inset ring-[var(--line)] hover:ring-[#7A12F5]/50 hover:text-[#7A12F5] dark:hover:text-[#C9A6FF] transition-all cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <Share2 className="size-3 shrink-0" />
-                <span>Share</span>
-              </button>
+                testId="asset-card-share-btn"
+                ariaLabel="Share Partner Vault balance"
+                surface="surface"
+                size="sm"
+              />
               <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#2FBD8E]/15 text-[#2FBD8E]">
                 <Users className="size-4" />
               </span>
@@ -719,8 +708,7 @@ export default function WalletPage() {
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-[var(--mut)] truncate">OK Points</span>
             <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
+              <ShareIconButton
                 onClick={() =>
                   openShareCard('portfolio', 'button', {
                     badgeLabel: 'OK Points',
@@ -734,13 +722,11 @@ export default function WalletPage() {
                     shareSummary: `I've accumulated ${formatPoints(points)} OK Points ready for 1:1 $OKN Merkle claim on OKNexus!`,
                   })
                 }
-                data-testid="asset-card-share-btn"
-                aria-label="Share OK Points balance"
-                className="inline-flex items-center gap-1 rounded-lg bg-[var(--s2)] px-2 py-1 text-[10.5px] font-bold text-[var(--tx)] ring-1 ring-inset ring-[var(--line)] hover:ring-[#7A12F5]/50 hover:text-[#7A12F5] dark:hover:text-[#C9A6FF] transition-all cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <Share2 className="size-3 shrink-0" />
-                <span>Share</span>
-              </button>
+                testId="asset-card-share-btn"
+                ariaLabel="Share OK Points balance"
+                surface="surface"
+                size="sm"
+              />
               <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#09B4FF]/15 text-[#09B4FF]">
                 <Coins className="size-4" />
               </span>
@@ -873,8 +859,7 @@ export default function WalletPage() {
                     </div>
                   </div>
 
-                  <button
-                    type="button"
+                  <ShareIconButton
                     onClick={() =>
                       openShareCard(
                         asset.id === 'partner' ? 'referrals' : 'portfolio',
@@ -896,13 +881,11 @@ export default function WalletPage() {
                         },
                       )
                     }
-                    data-testid="asset-card-share-btn"
-                    aria-label={`Share ${asset.name} balance`}
-                    className="inline-flex h-8 items-center justify-center gap-1 rounded-xl bg-[var(--s1)] px-2.5 text-xs font-extrabold text-[var(--tx)] ring-1 ring-inset ring-[var(--line)] hover:ring-[#7A12F5] hover:text-[#7A12F5] dark:hover:text-[#C9A6FF] active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0"
-                  >
-                    <Share2 className="size-3.5 shrink-0" />
-                    <span>Share</span>
-                  </button>
+                    testId="asset-card-share-btn"
+                    ariaLabel={`Share ${asset.name} balance`}
+                    surface="subtle"
+                    size="md"
+                  />
 
                   {asset.actionHref ? (
                     <Link
@@ -940,8 +923,7 @@ export default function WalletPage() {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
+                <ShareIconButton
                   onClick={() =>
                     openShareCard('portfolio', 'button', {
                       badgeLabel: 'Vault Activity',
@@ -951,13 +933,11 @@ export default function WalletPage() {
                         'Tracking my verified on-chain BNB & $OKN settlements in the OKNexus Custody Vault!',
                     })
                   }
-                  data-testid="asset-card-share-btn"
-                  aria-label="Share Recent Vault Activity"
-                  className="inline-flex h-7 items-center justify-center gap-1 rounded-lg bg-[var(--s2)] px-2.5 text-xs font-extrabold text-[var(--tx)] ring-1 ring-inset ring-[var(--line)] hover:ring-[#7A12F5] hover:text-[#7A12F5] dark:hover:text-[#C9A6FF] transition-all cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <Share2 className="size-3 shrink-0" />
-                  <span>Share</span>
-                </button>
+                  testId="asset-card-share-btn"
+                  ariaLabel="Share Recent Vault Activity"
+                  surface="surface"
+                  size="sm"
+                />
                 <Link
                   href="/app/portfolio?tab=activity"
                   className="inline-flex items-center gap-1 text-xs font-extrabold text-[#7A12F5] dark:text-[#C9A6FF] hover:underline whitespace-nowrap"
@@ -1022,8 +1002,7 @@ export default function WalletPage() {
                           </MaskedBalance>
                         </div>
                       </div>
-                      <button
-                        type="button"
+                      <ShareIconButton
                         onClick={() =>
                           openShareCard('portfolio', 'button', {
                             badgeLabel: item.title,
@@ -1037,13 +1016,11 @@ export default function WalletPage() {
                             shareSummary: `${item.title} on OKNexus: ${item.amountLabel} (${item.usdLabel})!`,
                           })
                         }
-                        data-testid="activity-row-share-btn"
-                        aria-label={`Share ${item.title}`}
-                        className="inline-flex h-7 items-center justify-center gap-1 rounded-lg bg-[var(--s1)] px-2 text-[10.5px] font-bold text-[var(--tx)] ring-1 ring-inset ring-[var(--line)] hover:ring-[#7A12F5] hover:text-[#7A12F5] dark:hover:text-[#C9A6FF] transition-all cursor-pointer whitespace-nowrap shrink-0"
-                      >
-                        <Share2 className="size-3 shrink-0" />
-                        <span>Share</span>
-                      </button>
+                        testId="activity-row-share-btn"
+                        ariaLabel={`Share ${item.title}`}
+                        surface="subtle"
+                        size="sm"
+                      />
                     </div>
                   </div>
                 ))
@@ -1107,8 +1084,7 @@ export default function WalletPage() {
                             </MaskedBalance>
                           </div>
                         </div>
-                        <button
-                          type="button"
+                        <ShareIconButton
                           onClick={() =>
                             openShareCard('portfolio', 'button', {
                               badgeLabel: item.title,
@@ -1122,13 +1098,11 @@ export default function WalletPage() {
                               shareSummary: `${item.title} on OKNexus: ${item.amountLabel} (${item.usdLabel})!`,
                             })
                           }
-                          data-testid="activity-row-share-btn"
-                          aria-label={`Share ${item.title}`}
-                          className="inline-flex h-7 items-center justify-center gap-1 rounded-lg bg-[var(--s1)] px-2 text-[10.5px] font-bold text-[var(--tx)] ring-1 ring-inset ring-[var(--line)] hover:ring-[#7A12F5] hover:text-[#7A12F5] dark:hover:text-[#C9A6FF] transition-all cursor-pointer whitespace-nowrap shrink-0"
-                        >
-                          <Share2 className="size-3 shrink-0" />
-                          <span>Share</span>
-                        </button>
+                          testId="activity-row-share-btn"
+                          ariaLabel={`Share ${item.title}`}
+                          surface="subtle"
+                          size="sm"
+                        />
                       </div>
                     </motion.div>
                   ))}

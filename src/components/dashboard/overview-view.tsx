@@ -13,7 +13,6 @@ import {
   Gift,
   ListChecks,
   Plus,
-  Share2,
   ShoppingCart,
   Users,
   Wallet,
@@ -24,6 +23,7 @@ import { TransactionHistory } from '@/components/dashboard/transaction-history';
 import { AnnouncementCarousel } from '@/components/dashboard/announcement-carousel';
 import { PolymarketAgentTile } from '@/components/dashboard/polymarket-agent-tile';
 import { openShareCard } from '@/components/share/share-card-modal';
+import { ShareIconButton } from '@/components/share/share-icon-button';
 import { useClaimEligibility } from '@/lib/hooks/use-claim';
 import { useTasks } from '@/lib/hooks/use-tasks';
 import { useReferral } from '@/lib/hooks/use-referral';
@@ -118,16 +118,13 @@ export function OverviewView({ onSelectActivity }: { onSelectActivity?: () => vo
                 >
                   <EyeToggleIcon hidden={hideBalance} className="size-3.5" />
                 </button>
-                <button
-                  type="button"
+                <ShareIconButton
                   onClick={() => openShareCard('portfolio', 'button')}
-                  data-testid="asset-card-share-btn"
-                  className="inline-flex h-7 items-center justify-center gap-1.5 rounded-lg bg-[var(--s2)] px-2.5 text-[11px] font-bold text-[var(--tx)] ring-1 ring-inset ring-[var(--line)] hover:ring-[#7A12F5]/50 hover:text-[#7A12F5] dark:hover:text-[#C9A6FF] transition-all cursor-pointer whitespace-nowrap shrink-0"
-                  aria-label="Share Total Asset Balance"
-                >
-                  <Share2 className="size-3.5 shrink-0" />
-                  <span>Share</span>
-                </button>
+                  testId="asset-card-share-btn"
+                  ariaLabel="Share Total Asset Balance"
+                  surface="surface"
+                  size="sm"
+                />
               </div>
               <div className="flex items-baseline gap-3 mt-1">
                 <span className="num text-3xl font-extrabold text-[var(--tx)] tabular-nums">
@@ -175,16 +172,13 @@ export function OverviewView({ onSelectActivity }: { onSelectActivity?: () => vo
               </div>
               <span className="ml-1.5 text-xs font-bold text-[#7A12F5] dark:text-[#C9A6FF]">14 invites →</span>
             </Link>
-            <button
-              type="button"
+            <ShareIconButton
               onClick={() => openShareCard('referrals', 'button')}
-              data-testid="asset-card-share-btn"
-              aria-label="Share Referral Earnings"
-              className="inline-flex h-7 items-center justify-center gap-1 rounded-lg bg-[var(--s1)] px-2.5 text-[11px] font-bold text-[var(--tx)] ring-1 ring-inset ring-[var(--line)] hover:ring-[#7A12F5]/50 hover:text-[#7A12F5] dark:hover:text-[#C9A6FF] transition-all cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Share2 className="size-3 shrink-0" />
-              <span>Share</span>
-            </button>
+              testId="asset-card-share-btn"
+              ariaLabel="Share Referral Earnings"
+              surface="subtle"
+              size="sm"
+            />
           </div>
           </div>
         </div>
@@ -617,8 +611,7 @@ export function OverviewView({ onSelectActivity }: { onSelectActivity?: () => vo
             <div className="p-3.5 rounded-[18px] bg-[var(--s2)]">
               <div className="flex items-center justify-between gap-1.5">
                 <div className="text-xs font-bold text-[var(--mut)]">OK Points</div>
-                <button
-                  type="button"
+                <ShareIconButton
                   onClick={() =>
                     openShareCard('portfolio', 'button', {
                       badgeLabel: 'OK Points',
@@ -627,13 +620,11 @@ export function OverviewView({ onSelectActivity }: { onSelectActivity?: () => vo
                       shareSummary: `I've earned ${formatPoints(points)} OK Points on OKNexus!`,
                     })
                   }
-                  data-testid="asset-card-share-btn"
-                  aria-label="Share OK Points balance"
-                  className="inline-flex items-center gap-1 rounded-md bg-[var(--s1)] px-2 py-0.5 text-[10px] font-bold text-[var(--tx)] ring-1 ring-inset ring-[var(--line)] hover:text-[#7A12F5] dark:hover:text-[#C9A6FF] cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <Share2 className="size-2.5 shrink-0" />
-                  <span>Share</span>
-                </button>
+                  testId="asset-card-share-btn"
+                  ariaLabel="Share OK Points balance"
+                  surface="subtle"
+                  size="xs"
+                />
               </div>
               <div className="num text-2xl font-extrabold text-[var(--tx)] mt-1.5 leading-none tabular-nums">
                 <AnimatedCounter target={points} durationMs={1100} />
@@ -643,8 +634,7 @@ export function OverviewView({ onSelectActivity }: { onSelectActivity?: () => vo
             <div className="p-3.5 rounded-[18px] bg-[var(--s2)]">
               <div className="flex items-center justify-between gap-1.5">
                 <div className="text-xs font-bold text-[var(--mut)] truncate">$OKN balance</div>
-                <button
-                  type="button"
+                <ShareIconButton
                   onClick={() => {
                     const oknText = balance.data != null ? formatWei(balance.data) : '693,333';
                     openShareCard('portfolio', 'button', {
@@ -654,13 +644,11 @@ export function OverviewView({ onSelectActivity }: { onSelectActivity?: () => vo
                       shareSummary: `Holding ${oknText} $OKN on OKNexus Stage 1 Presale!`,
                     });
                   }}
-                  data-testid="asset-card-share-btn"
-                  aria-label="Share $OKN balance"
-                  className="inline-flex items-center gap-1 rounded-md bg-[var(--s1)] px-2 py-0.5 text-[10px] font-bold text-[var(--tx)] ring-1 ring-inset ring-[var(--line)] hover:text-[#7A12F5] dark:hover:text-[#C9A6FF] cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <Share2 className="size-2.5 shrink-0" />
-                  <span>Share</span>
-                </button>
+                  testId="asset-card-share-btn"
+                  ariaLabel="Share $OKN balance"
+                  surface="subtle"
+                  size="xs"
+                />
               </div>
               <div className="num text-2xl font-extrabold text-[var(--tx)] mt-1.5 leading-none tabular-nums">
                 {balance.data != null ? (
@@ -687,8 +675,7 @@ export function OverviewView({ onSelectActivity }: { onSelectActivity?: () => vo
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-sm font-extrabold text-[var(--tx)]">Recent activity</h4>
             <div className="flex items-center gap-2">
-              <button
-                type="button"
+              <ShareIconButton
                 onClick={() =>
                   openShareCard('portfolio', 'button', {
                     badgeLabel: 'OKN Activity',
@@ -697,13 +684,11 @@ export function OverviewView({ onSelectActivity }: { onSelectActivity?: () => vo
                     shareSummary: `Active on OKNexus with a ${currentDays}-day check-in streak and ${formatPoints(points)} OK Points!`,
                   })
                 }
-                data-testid="asset-card-share-btn"
-                aria-label="Share recent activity"
-                className="inline-flex items-center gap-1 rounded-lg bg-[var(--s2)] px-2.5 py-1 text-[11px] font-bold text-[var(--tx)] ring-1 ring-inset ring-[var(--line)] hover:text-[#7A12F5] dark:hover:text-[#C9A6FF] cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <Share2 className="size-3 shrink-0" />
-                <span>Share</span>
-              </button>
+                testId="asset-card-share-btn"
+                ariaLabel="Share recent activity"
+                surface="surface"
+                size="sm"
+              />
               {onSelectActivity ? (
                 <button
                   type="button"

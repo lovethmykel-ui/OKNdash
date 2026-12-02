@@ -20,7 +20,6 @@ import {
   Copy,
   RefreshCw,
   Search,
-  Share2,
   ShieldCheck,
   Sparkles,
   Users,
@@ -33,6 +32,7 @@ import { useHydrated } from '@/lib/hooks/use-hydrated';
 import { OknWatermark } from '@/components/ui/okn-watermark';
 import { EyeToggleIcon, MaskedBalance } from '@/components/ui/masked-balance';
 import { openShareCard } from '@/components/share/share-card-modal';
+import { ShareIconButton } from '@/components/share/share-icon-button';
 import { AmbassadorVerifiedBadge } from '@/components/ambassador/verified-badge';
 import { openAmbassadorModal, useAmbassadorState } from '@/lib/ambassador-store';
 import { toast } from 'sonner';
@@ -373,16 +373,13 @@ const DEFAULT_INVITED_FRIENDS: InvitedFriendRow[] = [
                 )}
               </button>
 
-              <button
-                type="button"
+              <ShareIconButton
                 onClick={() => openShareCard('referrals', 'button')}
-                aria-label="Generate referral share card"
-                data-testid="referral-share-card-btn"
-                className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/15 px-3 text-xs font-extrabold text-white shadow-xs backdrop-blur-md hover:bg-white/25 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
-              >
-                <Share2 className="size-3.5 shrink-0" />
-                <span>Share Card</span>
-              </button>
+                ariaLabel="Generate referral share card"
+                testId="referral-share-card-btn"
+                surface="hero"
+                size="lg"
+              />
 
               <a
                 href={tweetUrl}

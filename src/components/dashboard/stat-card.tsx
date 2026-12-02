@@ -1,8 +1,9 @@
 /**
  * dashboard/stat-card.tsx — KPI card with tinted icon, label, tabular value.
  */
-import { Share2, type LucideIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { ShareIconButton } from '@/components/share/share-icon-button';
 import { cn } from '@/lib/utils';
 
 const TINTS = {
@@ -87,20 +88,17 @@ export function StatCard({
             <span />
           )}
           {onShare && (
-            <button
-              type="button"
+            <ShareIconButton
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
                 onShare();
               }}
-              data-testid="asset-card-share-btn"
-              aria-label={shareAriaLabel ?? `Share ${label}`}
-              className="inline-flex items-center gap-1 rounded-lg bg-[var(--s2)] px-2.5 py-1 text-[11px] font-bold text-[var(--tx)] ring-1 ring-inset ring-[var(--line)] hover:ring-[#7A12F5]/50 hover:text-[#7A12F5] dark:hover:text-[#C9A6FF] active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Share2 className="size-3 shrink-0" />
-              <span>Share</span>
-            </button>
+              testId="asset-card-share-btn"
+              ariaLabel={shareAriaLabel ?? `Share ${label}`}
+              surface="surface"
+              size="sm"
+            />
           )}
         </div>
       )}

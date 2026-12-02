@@ -10,12 +10,10 @@ import {
   Eye,
   EyeOff,
   Link2,
-  Moon,
-  Share2,
-  Sun,
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { ShareGlyph } from './share-icon-button';
 import { useTheme } from '@/components/layout/area-theme';
 import { useMe } from '@/lib/hooks/use-me';
 import { useClaimEligibility } from '@/lib/hooks/use-claim';
@@ -125,20 +123,18 @@ export function ShareCardModal({
   const [timeframe, setTimeframe] = useState<ShareCardTimeframe>('24h');
   const [unit, setUnit] = useState<ShareCardUnit>('usd');
   const [showRefCode, setShowRefCode] = useState(true);
-  const [envTheme, setEnvTheme] = useState<'light' | 'dark'>(appTheme);
   const [busyAction, setBusyAction] = useState<'share' | 'copy' | 'save' | 'x' | 'telegram' | null>(null);
   const [copiedImage, setCopiedImage] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const preparedCardRef = useRef<{ key: string; blob: Blob; file: File } | null>(null);
 
-  // Sync active tab, custom override, and environment theme whenever modal opens or app theme changes
+  // Sync active tab and custom override whenever modal opens
   useEffect(() => {
     if (open) {
       setVariant(initialVariant);
       setOverride(initialOverride ?? null);
-      setEnvTheme(appTheme);
     }
-  }, [open, initialVariant, initialOverride, appTheme]);
+  }, [open, initialVariant, initialOverride]);
 
   // Escape key closes modal + lock body scroll while open
   useEffect(() => {
@@ -451,7 +447,7 @@ export function ShareCardModal({
   };
 
   const accentStroke = model.isPositive ? '#18E074' : '#FF5A5F';
-  const isDarkEnv = envTheme === 'dark';
+  const isDarkEnv = appTheme === 'dark';
 
   return (
     <AnimatePresence>
@@ -461,7 +457,7 @@ export function ShareCardModal({
           aria-modal="true"
           aria-label="OKN Share Card"
           data-testid="share-card-modal"
-          data-env-theme={envTheme}
+          data-env-theme={appTheme}
           initial={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0 }}
@@ -484,7 +480,7 @@ export function ShareCardModal({
             )}
           />
 
-          {/* Top Bar: Capture indicator + Environment Light/Dark toggle + Close button */}
+          {/* Top Bar: Capture indicator + Close button */}
           <div className="mx-auto flex w-full max-w-[390px] items-center justify-between gap-2">
             <span
               className={cn(
@@ -494,45 +490,20 @@ export function ShareCardModal({
             >
               {triggerSource === 'screenshot' ? 'Screenshot card ready' : 'Shareable snapshot'}
             </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                data-testid="share-env-theme-toggle"
-                onClick={() => setEnvTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-                aria-label={isDarkEnv ? 'Switch backdrop to light mode' : 'Switch backdrop to dark mode'}
-                className={cn(
-                  'inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[11px] font-bold cursor-pointer whitespace-nowrap active:scale-95 transition-transform',
-                  isDarkEnv
-                    ? 'border-white/12 bg-white/[0.06] text-white/85 hover:bg-white/12 hover:text-white'
-                    : 'border-[#E2DCF0] bg-white text-[#15121F] shadow-[0_2px_8px_rgba(21,18,31,0.06)] hover:bg-[#FAF8FF]',
-                )}
-              >
-                {isDarkEnv ? (
-                  <>
-                    <Sun className="size-3.5 text-amber-300" />
-                    <span>Light</span>
-                  </>
-                ) : (
-                  <>
-                    <Moon className="size-3.5 text-[#7A12F5]" />
-                    <span>Dark</span>
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close share card"
-                className={cn(
-                  'flex size-9 items-center justify-center rounded-full border cursor-pointer active:scale-95 transition-transform',
-                  isDarkEnv
-                    ? 'border-white/12 bg-white/[0.06] text-white/80 hover:bg-white/12 hover:text-white'
-                    : 'border-[#E2DCF0] bg-white text-[#4A4460] shadow-[0_2px_8px_rgba(21,18,31,0.06)] hover:bg-[#FAF8FF] hover:text-[#15121F]',
-                )}
-              >
-                <X className="size-4.5" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close share card"
+              data-testid="share-card-close-btn"
+              className={cn(
+                'flex size-9 items-center justify-center rounded-full border cursor-pointer active:scale-95 transition-transform',
+                isDarkEnv
+                  ? 'border-white/12 bg-white/[0.06] text-white/80 hover:bg-white/12 hover:text-white'
+                  : 'border-[#E2DCF0] bg-white text-[#4A4460] shadow-[0_2px_8px_rgba(21,18,31,0.06)] hover:bg-[#FAF8FF] hover:text-[#15121F]',
+              )}
+            >
+              <X className="size-4.5" />
+            </button>
           </div>
 
           {/* Center Stack: Tabs + Always-Dark Framed Card + Controls + Upgraded Share Deck */}
@@ -934,7 +905,7 @@ export function ShareCardModal({
                         : 'bg-[#7A12F5]/12 text-[#7A12F5]',
                     )}
                   >
-                    <Share2 className="size-4" />
+                    <ShareGlyph className="size-4" />
                   </span>
                   <span className="text-[11px] font-bold tracking-tight whitespace-nowrap">
                     Share

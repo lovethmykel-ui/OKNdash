@@ -17,7 +17,6 @@ import {
   Download,
   Film,
   Lock,
-  Share2,
   Trophy,
   Wallet,
 } from 'lucide-react';
@@ -27,6 +26,7 @@ import { useMe } from '@/lib/hooks/use-me';
 import { useHydrated } from '@/lib/hooks/use-hydrated';
 import { OknWatermark } from '@/components/ui/okn-watermark';
 import { openShareCard } from '@/components/share/share-card-modal';
+import { ShareIconButton } from '@/components/share/share-icon-button';
 import { AmbassadorVerifiedBadge } from '@/components/ambassador/verified-badge';
 import {
   AMBASSADOR_MARKETING_ASSETS,
@@ -315,14 +315,13 @@ export default function AmbassadorLoungePage() {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
+            <ShareIconButton
               onClick={handleShareAmbassadorCard}
-              className="inline-flex h-7 items-center justify-center gap-1 rounded-full bg-white/18 px-2.5 text-[11px] font-extrabold text-white ring-1 ring-inset ring-white/25 hover:bg-white/25 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
-            >
-              <Share2 className="size-3 shrink-0" />
-              <span>Share</span>
-            </button>
+              ariaLabel="Share ambassador earnings card"
+              surface="hero"
+              size="sm"
+              className="rounded-full"
+            />
           </div>
         </div>
 

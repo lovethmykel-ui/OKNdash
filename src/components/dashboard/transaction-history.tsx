@@ -10,11 +10,11 @@ import {
   Gift,
   Lock,
   Search,
-  Share2,
   ShoppingBag,
   Users,
 } from 'lucide-react';
 import { openShareCard } from '@/components/share/share-card-modal';
+import { ShareIconButton } from '@/components/share/share-icon-button';
 import {
   ACTIVITY_TRANSACTIONS,
   filterActivityTransactions,
@@ -147,8 +147,7 @@ export function TransactionHistory({
             <span className="num text-xs font-semibold text-[var(--mut)] tabular-nums">
               {filtered.length} {filtered.length === 1 ? 'entry' : 'entries'}
             </span>
-            <button
-              type="button"
+            <ShareIconButton
               onClick={() =>
                 openShareCard('portfolio', 'button', {
                   badgeLabel: filter === 'All' ? 'OKN Activity' : `${filter} Activity`,
@@ -157,13 +156,11 @@ export function TransactionHistory({
                   shareSummary: `Tracking ${filtered.length} verified ${filter === 'All' ? 'ecosystem' : filter} transactions on OKNexus!`,
                 })
               }
-              data-testid="transaction-history-share-btn"
-              aria-label="Share transaction history"
-              className="inline-flex h-7 items-center justify-center gap-1 rounded-lg bg-[var(--s2)] px-2.5 text-[11px] font-bold text-[var(--tx)] ring-1 ring-inset ring-[var(--line)] hover:ring-[#7A12F5]/50 hover:text-[#7A12F5] dark:hover:text-[#C9A6FF] transition-all cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Share2 className="size-3 shrink-0" />
-              <span>Share</span>
-            </button>
+              testId="transaction-history-share-btn"
+              ariaLabel="Share transaction history"
+              surface="surface"
+              size="sm"
+            />
           </div>
           <p className="mt-0.5 text-xs sm:text-sm text-[var(--mut)]">
             Presale buys, BNB payouts, staking, tasks, and OK Points movements.
@@ -309,16 +306,13 @@ export function TransactionHistory({
                         {row.fiatValue ?? row.asset}
                       </p>
                     </div>
-                    <button
-                      type="button"
+                    <ShareIconButton
                       onClick={() => handleShareTransaction(row)}
-                      data-testid="transaction-row-share-btn"
-                      aria-label={`Share ${row.title}`}
-                      className="inline-flex h-6 items-center justify-center gap-1 rounded-md bg-[var(--s2)] px-2 text-[10px] font-bold text-[var(--tx)] ring-1 ring-inset ring-[var(--line)] hover:text-[#7A12F5] dark:hover:text-[#C9A6FF] cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      <Share2 className="size-2.5 shrink-0" />
-                      <span>Share</span>
-                    </button>
+                      testId="transaction-row-share-btn"
+                      ariaLabel={`Share ${row.title}`}
+                      surface="surface"
+                      size="xs"
+                    />
                   </div>
                 </div>
               );
@@ -416,16 +410,13 @@ export function TransactionHistory({
                         </span>
                       </td>
                       <td className="py-3.5 pl-4 pr-1 text-right whitespace-nowrap">
-                        <button
-                          type="button"
+                        <ShareIconButton
                           onClick={() => handleShareTransaction(row)}
-                          data-testid="transaction-row-share-btn"
-                          aria-label={`Share ${row.title}`}
-                          className="inline-flex h-7 items-center justify-center gap-1 rounded-lg bg-[var(--s2)] px-2.5 text-[11px] font-bold text-[var(--tx)] ring-1 ring-inset ring-[var(--line)] hover:ring-[#7A12F5]/50 hover:text-[#7A12F5] dark:hover:text-[#C9A6FF] active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0"
-                        >
-                          <Share2 className="size-3 shrink-0" />
-                          <span>Share</span>
-                        </button>
+                          testId="transaction-row-share-btn"
+                          ariaLabel={`Share ${row.title}`}
+                          surface="surface"
+                          size="sm"
+                        />
                       </td>
                     </tr>
                   );

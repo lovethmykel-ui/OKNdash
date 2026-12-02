@@ -39,7 +39,6 @@ import {
   Moon,
   Palette,
   Send,
-  Share2,
   Shield,
   ShieldCheck,
   Sparkles,
@@ -53,6 +52,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { AreaThemeSwitch, useTheme } from '@/components/layout/area-theme';
 import { TwoFactorCard } from '@/components/settings/two-factor-card';
 import { openShareCard } from '@/components/share/share-card-modal';
+import { ShareIconButton } from '@/components/share/share-icon-button';
 import { AmbassadorVerifiedBadge } from '@/components/ambassador/verified-badge';
 import { openAmbassadorModal, useAmbassadorState } from '@/lib/ambassador-store';
 import { AMBASSADOR_TIER_CATALOG, formatCompactOkn } from '@/lib/ambassador';
@@ -213,16 +213,13 @@ export default function SettingsPage() {
                       <AmbassadorVerifiedBadge size="md" data-testid="profile-verified-checkmark" />
                     ) : null}
                   </div>
-                  <button
-                    type="button"
+                  <ShareIconButton
                     onClick={() => openShareCard('profile', 'button')}
-                    aria-label="Share profile card"
-                    data-testid="profile-share-card-btn"
-                    className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--s2)] px-2.5 text-[11px] font-bold text-[var(--tx)] hover:border-[#7A12F5]/40 transition-colors cursor-pointer"
-                  >
-                    <Share2 className="size-3" />
-                    <span>Share card</span>
-                  </button>
+                    ariaLabel="Share profile card"
+                    testId="profile-share-card-btn"
+                    surface="surface"
+                    size="sm"
+                  />
                   {isAmbassadorApproved ? (
                     <Link
                       href="/app/ambassador-lounge"
