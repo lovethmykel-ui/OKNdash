@@ -15,7 +15,7 @@ import { X } from 'lucide-react';
 import { openAmbassadorModal } from '@/lib/ambassador-store';
 import { useHydrated } from '@/lib/hooks/use-hydrated';
 
-const POPUP_DISMISSED_KEY = 'okn-ambassador-login-popup-dismissed-v1';
+const POPUP_DISMISSED_KEY = 'okn-ambassador-login-popup-dismissed-v2';
 
 export function AmbassadorHomePopup() {
   const hydrated = useHydrated();
@@ -64,41 +64,41 @@ export function AmbassadorHomePopup() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={handleDismiss}
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/75 backdrop-blur-md"
           />
 
-          {/* Pure Image Container — No coded card chrome or HTML text */}
+          {/* Pure Image Container + Bottom Close Button — Matches visual reference */}
           <motion.div
             initial={{ opacity: 0, scale: 0.92, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 12 }}
             transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-[330px] sm:max-w-[380px]"
+            className="relative z-10 flex w-full max-w-[336px] sm:max-w-[376px] flex-col items-center gap-4"
           >
-            <button
-              type="button"
-              onClick={handleDismiss}
-              aria-label="Close announcement"
-              data-testid="ambassador-home-popup-close"
-              className="absolute top-3 right-3 z-20 flex size-8 items-center justify-center rounded-full bg-black/60 text-white/95 ring-1 ring-white/30 backdrop-blur-md hover:bg-black/85 hover:text-white active:scale-95 transition-all cursor-pointer"
-            >
-              <X className="size-4" />
-            </button>
-
             <button
               type="button"
               onClick={handlePosterClick}
               data-testid="ambassador-home-popup-image-cta"
               aria-label="Become an OKNexus Top Ambassador"
-              className="group block w-full overflow-hidden rounded-[26px] shadow-[0_24px_64px_rgba(0,0,0,0.75)] ring-1 ring-white/25 transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99] cursor-pointer focus:outline-none"
+              className="group block w-fit max-w-full overflow-hidden rounded-[26px] shadow-[0_28px_72px_rgba(0,0,0,0.8)] ring-1 ring-white/20 transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/ambassador-kit/ambassador-login-popup.jpg"
-                alt="OKNexus Top Ambassador — Earn up to 20% Cash + $OKN Allocations. Become an Ambassador."
+                src="/ambassador-kit/ambassador-login-popup-v2.jpg"
+                alt="Become a Top Ambassador — Earn up to 20% Cash + $OKN Allocations. Become Ambassador."
                 referrerPolicy="no-referrer"
-                className="block w-full h-auto object-cover select-none"
+                className="block max-h-[calc(100dvh-124px)] w-auto max-w-full h-auto object-contain select-none"
               />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDismiss}
+              aria-label="Close announcement"
+              data-testid="ambassador-home-popup-close"
+              className="flex size-10 items-center justify-center rounded-full bg-black/55 text-white/90 ring-1 ring-white/35 backdrop-blur-md hover:bg-black/80 hover:text-white active:scale-95 transition-all cursor-pointer"
+            >
+              <X className="size-4.5" />
             </button>
           </motion.div>
         </div>

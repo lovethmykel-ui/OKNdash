@@ -70,15 +70,20 @@ import { ModerationQueueBadge } from '@/components/admin/queue-badge';
 import { useHydrated } from '@/lib/hooks/use-hydrated';
 import { useAmbassadorState } from '@/lib/ambassador-store';
 import { AmbassadorVerifiedBadge } from '@/components/ambassador/verified-badge';
+import {
+  TELEGRAM_SUPPORT_BOT_URL,
+  openSupportModal,
+} from '@/lib/support-store';
 import { cn } from '@/lib/utils';
 
-export const TELEGRAM_SUPPORT_BOT_URL = 'https://t.me/OKNexus_support_bot';
+export { TELEGRAM_SUPPORT_BOT_URL };
 
 export interface OknNavItem {
   href: string;
   label?: string; // literal label (admin items)
   labelKey?: string; // translation key under dashboard.nav (app items)
   external?: boolean;
+  action?: 'support-modal';
 }
 
 const ICONS: Record<string, LucideIcon> = {
@@ -98,7 +103,8 @@ const ICONS: Record<string, LucideIcon> = {
   '/app/learn': GraduationCap,
   '/app/wallet': Wallet,
   '/app/referral': Users,
-  [TELEGRAM_SUPPORT_BOT_URL]: Headphones,
+  '#support': Headphones,
+  [TELEGRAM_SUPPORT_BOT_URL]: Bot,
   '/app/settings': Settings,
   '/admin': LayoutDashboard,
   '/admin/token': Coins,
@@ -185,7 +191,11 @@ export function OknSidebar({ area, navItems, isAdmin, roleLabel }: OknSidebarPro
     area === 'app'
       ? navItems.flatMap((item) =>
           item.href === '/app/settings'
-            ? [{ href: TELEGRAM_SUPPORT_BOT_URL, label: 'Support', external: true }, item]
+            ? [
+                { href: '#support', label: 'Support', action: 'support-modal' as const },
+                { href: TELEGRAM_SUPPORT_BOT_URL, label: 'Telegram Chatbot', external: true },
+                item,
+              ]
             : [item],
         )
       : [...navItems];
@@ -284,7 +294,8 @@ export function OknSidebar({ area, navItems, isAdmin, roleLabel }: OknSidebarPro
                 const isPolymarket = item.href === '/app/polymarket-agent';
                 const isBuy = item.href === '/app/buy';
                 const isExternal = Boolean(item.external || item.href.startsWith('http'));
-                const isActive = !isExternal && pathname === item.href;
+                const isSupportModal = item.action === 'support-modal';
+                const isActive = !isExternal && !isSupportModal && pathname === item.href;
 
                 const innerContent = (
                   <>
@@ -347,13 +358,25 @@ export function OknSidebar({ area, navItems, isAdmin, roleLabel }: OknSidebarPro
                       tooltip={label}
                       className={ITEM_CLASSES}
                     >
-                      {isExternal ? (
+                      {isSupportModal ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            closeMobile();
+                            openSupportModal();
+                          }}
+                          data-testid="sidebar-support-btn"
+                          className="flex w-full items-center gap-2.5 px-3 text-left cursor-pointer"
+                        >
+                          {innerContent}
+                        </button>
+                      ) : isExternal ? (
                         <a
                           href={item.href}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={closeMobile}
-                          data-testid="sidebar-support-btn"
+                          data-testid="sidebar-telegram-chatbot-btn"
                           className="gap-2.5 px-3"
                         >
                           {innerContent}

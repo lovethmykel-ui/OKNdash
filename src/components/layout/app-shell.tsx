@@ -25,6 +25,7 @@ import { SilentRefresher } from './silent-refresher';
 import { DailyCheckIn } from '@/components/dashboard/daily-check-in';
 import { ScreenshotShareListener } from '@/components/share/screenshot-share-listener';
 import { AmbassadorProgramModal } from '@/components/ambassador/ambassador-program-modal';
+import { SupportModal } from '@/components/support/support-modal';
 import { StageCountdownBar } from '@/components/presale/stage-countdown-bar';
 import { AgentsHubSheet } from './agents-hub-sheet';
 import { ErrorBoundary } from '@/components/ui/error-boundary';
@@ -235,6 +236,7 @@ export function AppShell({ area, navItems, isAdmin, roleLabel, children }: AppSh
         {area === 'app' && <DailyCheckIn />}
         {area === 'app' && <ScreenshotShareListener />}
         {area === 'app' && <AmbassadorProgramModal />}
+        {area === 'app' && <SupportModal />}
       </SidebarProvider>
     </AreaThemeProvider>
   );

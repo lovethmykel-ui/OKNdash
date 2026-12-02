@@ -18,7 +18,21 @@ import { useMe } from '@/lib/hooks/use-me';
 import { useHydrated } from '@/lib/hooks/use-hydrated';
 import { useAmbassadorState } from '@/lib/ambassador-store';
 import { AmbassadorVerifiedBadge } from '@/components/ambassador/verified-badge';
-import { BadgeCheck, ExternalLink, Headphones, LogOut, Settings, Users, Wallet } from 'lucide-react';
+import {
+  TELEGRAM_SUPPORT_BOT_URL,
+  openSupportModal,
+  useSupportStore,
+} from '@/lib/support-store';
+import {
+  BadgeCheck,
+  Bot,
+  ExternalLink,
+  Headphones,
+  LogOut,
+  Settings,
+  Users,
+  Wallet,
+} from 'lucide-react';
 import type { MeUser } from '@/lib/api/client';
 import { cn } from '@/lib/utils';
 import { Link } from '@/i18n/navigation';
@@ -60,6 +74,7 @@ export function UserMenu() {
   const hydrated = useHydrated();
   const { data } = useMe();
   const ambassador = useAmbassadorState();
+  const supportState = useSupportStore();
   const isApprovedAmbassador = hydrated && ambassador.status === 'approved';
   const darkClass = useDarkClass();
   const realUser = hydrated ? (data?.user ?? null) : null;
@@ -213,17 +228,34 @@ export function UserMenu() {
               <Users className="size-4 text-[#09B4FF]" />
               <span>{t('referral')}</span>
             </Link>
-            <a
-              href="https://t.me/OKNexus_support_bot"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setOpen(false)}
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                openSupportModal();
+              }}
               data-testid="user-menu-support-btn"
-              className="flex items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[var(--tx)] hover:bg-[var(--s2)] transition-colors"
+              className="flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-bold text-[var(--tx)] hover:bg-[var(--s2)] transition-colors cursor-pointer"
             >
               <span className="flex items-center gap-2.5">
                 <Headphones className="size-4 text-[#F59E0B]" />
                 <span>Support</span>
+              </span>
+              {hydrated && supportState.tickets.some((tk) => tk.unreadByUser) ? (
+                <span className="text-[11px] font-bold text-emerald-500">Resolved</span>
+              ) : null}
+            </button>
+            <a
+              href={TELEGRAM_SUPPORT_BOT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setOpen(false)}
+              data-testid="user-menu-telegram-chatbot-btn"
+              className="flex items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[var(--tx)] hover:bg-[var(--s2)] transition-colors"
+            >
+              <span className="flex items-center gap-2.5">
+                <Bot className="size-4 text-[#229ED9]" />
+                <span>Telegram Chatbot</span>
               </span>
               <ExternalLink className="size-3.5 text-[var(--mut)]" />
             </a>

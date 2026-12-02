@@ -17,11 +17,17 @@
  *   - Auto-refresh on window focus
  */
 import { useState, useRef, useEffect } from 'react';
-import { Bell, CheckCheck, Gift, Loader2 } from 'lucide-react';
+import { Bell, CheckCheck, CheckCircle2, Gift, Loader2 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api/client';
 import { useHydrated } from '@/lib/hooks/use-hydrated';
 import { openReferralBattlePopup } from '@/lib/referral-battle-popup';
+import {
+  SUPPORT_CATEGORY_LABELS,
+  markAllSupportNotificationsRead,
+  openSupportModal,
+  useSupportStore,
+} from '@/lib/support-store';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 
@@ -69,8 +75,14 @@ export function NotificationBell() {
     return () => document.removeEventListener('pointerdown', handleClick);
   }, []);
 
+  const supportState = useSupportStore();
+  const resolvedSupportTickets = hydrated
+    ? supportState.tickets.filter((t) => t.status === 'resolved' && t.resolutionNotified)
+    : [];
+  const unreadSupportCount = resolvedSupportTickets.filter((t) => t.unreadByUser).length;
+
   const notifications = hydrated ? (data?.notifications ?? []) : [];
-  const unread = hydrated ? (data?.unreadCount ?? 0) : 0;
+  const unread = (hydrated ? (data?.unreadCount ?? 0) : 0) + unreadSupportCount;
 
   const handleClick = (notif: Notification) => {
     if (!notif.read) {
@@ -84,6 +96,7 @@ export function NotificationBell() {
 
   const markAllRead = () => {
     notifications.filter((n) => !n.read).forEach((n) => markRead.mutate(n.id));
+    markAllSupportNotificationsRead();
   };
 
   return (
@@ -145,13 +158,42 @@ export function NotificationBell() {
             </div>
           </button>
 
+          {/* Resolved Support Ticket Notifications */}
+          {resolvedSupportTickets.map((ticket) => (
+            <button
+              key={`support-resolved-${ticket.id}`}
+              type="button"
+              data-testid={`notif-support-resolved-${ticket.id}`}
+              onClick={() => {
+                setOpen(false);
+                openSupportModal(ticket.id);
+              }}
+              className={cn(
+                'flex w-full items-start gap-3 border-b border-border/60 px-4 py-3 text-left transition-colors hover:bg-muted/60 cursor-pointer',
+                ticket.unreadByUser && 'bg-emerald-500/8',
+              )}
+            >
+              <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="size-4" aria-hidden />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-extrabold text-foreground">
+                  Issue Resolved ({ticket.id})
+                </p>
+                <p className="mt-0.5 line-clamp-2 text-[11px] text-muted-foreground">
+                  Your {SUPPORT_CATEGORY_LABELS[ticket.category].toLowerCase()} issue &ldquo;{ticket.subject}&rdquo; has been taken care of.
+                </p>
+              </div>
+            </button>
+          ))}
+
           {/* List */}
           <div className="max-h-80 overflow-y-auto">
             {isLoading ? (
               <div className="flex items-center justify-center py-8">
                 <Loader2 className="size-5 animate-spin text-muted-foreground" aria-hidden />
               </div>
-            ) : notifications.length === 0 ? (
+            ) : notifications.length === 0 && resolvedSupportTickets.length === 0 ? (
               <div className="flex flex-col items-center gap-2 py-8 text-center">
                 <Bell className="size-8 text-muted-foreground/50" aria-hidden />
                 <p className="text-sm text-muted-foreground">No notifications</p>
