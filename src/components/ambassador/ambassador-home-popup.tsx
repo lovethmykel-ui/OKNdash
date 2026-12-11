@@ -84,7 +84,7 @@ export function AmbassadorHomePopup() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/ambassador-kit/ambassador-login-popup-v3.jpg"
+                src="/ambassador-kit/ambassador-login-popup-v3.svg"
                 alt="Become a Top Ambassador! 20% Cash + $OKN Allocations — Join & earn weekly allocations. Get started now!"
                 referrerPolicy="no-referrer"
                 className="block max-h-[calc(100dvh-124px)] w-auto max-w-full h-auto object-contain select-none"

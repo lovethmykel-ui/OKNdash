@@ -225,7 +225,7 @@ export function OknSidebar({ area, navItems, isAdmin, roleLabel }: OknSidebarPro
               <Link href={(area === 'admin' ? '/admin' : bareAppHref('/app')) as never}>
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--s2)] shadow-sm">
                   <Image
-                    src="/okn-logo.png"
+                    src="/okn-logo.svg"
                     alt="$OKN"
                     width={28}
                     height={28}
@@ -301,7 +301,7 @@ export function OknSidebar({ area, navItems, isAdmin, roleLabel }: OknSidebarPro
                   <>
                     {isPolymarket ? (
                       <Image
-                        src="/polymarket.png"
+                        src="/polymarket.svg"
                         alt="Polymarket"
                         width={18}
                         height={18}

@@ -209,7 +209,7 @@ export function UserMenu() {
               onClick={() => setOpen(false)}
               className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[var(--tx)] hover:bg-[var(--s2)] transition-colors"
             >
-              <Settings className="size-4 text-[#C9A6FF]" />
+              <Settings className="size-4 text-ios-label-secondary dark:text-slate-300" />
               <span>{t('settings')}</span>
             </Link>
             <Link
@@ -217,7 +217,7 @@ export function UserMenu() {
               onClick={() => setOpen(false)}
               className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[var(--tx)] hover:bg-[var(--s2)] transition-colors"
             >
-              <Wallet className="size-4 text-[#2FBD8E]" />
+              <Wallet className="size-4 text-ios-label-secondary dark:text-slate-300" />
               <span>{t('wallet')}</span>
             </Link>
             <Link
@@ -225,7 +225,7 @@ export function UserMenu() {
               onClick={() => setOpen(false)}
               className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[var(--tx)] hover:bg-[var(--s2)] transition-colors"
             >
-              <Users className="size-4 text-[#09B4FF]" />
+              <Users className="size-4 text-ios-label-secondary dark:text-slate-300" />
               <span>{t('referral')}</span>
             </Link>
             <button
@@ -238,7 +238,7 @@ export function UserMenu() {
               className="flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-bold text-[var(--tx)] hover:bg-[var(--s2)] transition-colors cursor-pointer"
             >
               <span className="flex items-center gap-2.5">
-                <Headphones className="size-4 text-[#F59E0B]" />
+                <Headphones className="size-4 text-ios-label-secondary dark:text-slate-300" />
                 <span>Support</span>
               </span>
               {hydrated && supportState.tickets.some((tk) => tk.unreadByUser) ? (
@@ -254,18 +254,18 @@ export function UserMenu() {
               className="flex items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[var(--tx)] hover:bg-[var(--s2)] transition-colors"
             >
               <span className="flex items-center gap-2.5">
-                <Bot className="size-4 text-[#229ED9]" />
+                <Bot className="size-4 text-ios-label-secondary dark:text-slate-300" />
                 <span>Telegram Chatbot</span>
               </span>
-              <ExternalLink className="size-3.5 text-[var(--mut)]" />
+              <ExternalLink className="size-3.5 text-ios-label-secondary dark:text-slate-300" />
             </a>
             {isApprovedAmbassador ? (
               <Link
                 href="/app/ambassador-lounge"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[#7A12F5] dark:text-[#C4B5FD] hover:bg-[var(--s2)] transition-colors"
+                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[var(--tx)] hover:bg-[var(--s2)] transition-colors"
               >
-                <BadgeCheck className="size-4" />
+                <BadgeCheck className="size-4 text-ios-label-secondary dark:text-slate-300" />
                 <span>Ambassador Lounge</span>
               </Link>
             ) : null}

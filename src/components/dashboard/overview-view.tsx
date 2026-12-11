@@ -165,7 +165,7 @@ export function OverviewView({ onSelectActivity }: { onSelectActivity?: () => vo
                     </MaskedBalance>
                   </span>
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#F0B90B]">
-                    <img src="/bnb-logo.png" alt="BNB" className="size-3.5 object-contain" />
+                    <img src="/bnb-logo.svg" alt="BNB" className="size-3.5 object-contain" />
                     0.238 BNB
                   </span>
                 </div>

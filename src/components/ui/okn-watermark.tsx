@@ -52,7 +52,7 @@ export function OknWatermark({
       <div className="relative flex size-full items-center justify-center -rotate-12">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/okn-logo.png"
+          src="/okn-logo.svg"
           alt=""
           className={cn('size-full object-contain', toneClass)}
         />

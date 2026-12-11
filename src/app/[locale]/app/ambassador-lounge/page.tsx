@@ -291,7 +291,7 @@ export default function AmbassadorLoungePage() {
             <div className="size-10 sm:size-11 shrink-0 overflow-hidden rounded-full border-2 border-white/25 bg-white/10 shadow-sm">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/ambassador-kit/avatars/user.jpg"
+                src="/ambassador-kit/avatars/user.svg"
                 alt={displayName}
                 referrerPolicy="no-referrer"
                 className="size-full object-cover"

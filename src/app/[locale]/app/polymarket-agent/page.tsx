@@ -58,7 +58,7 @@ export default function PolymarketAgentPage() {
           <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--s1)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/polymarket.png"
+              src="/polymarket.svg"
               alt="Polymarket"
               className="size-4.5 object-contain"
             />

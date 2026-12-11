@@ -87,7 +87,7 @@ export function HoldingsView() {
             <div className="flex items-center justify-between py-3.5">
               <div className="flex items-center gap-2.5">
                 <img
-                  src="/assets/okn-logo.png"
+                  src="/assets/okn-logo.svg"
                   alt="OKN logo"
                   className="size-5 rounded-md object-contain"
                 />

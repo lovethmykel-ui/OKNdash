@@ -284,7 +284,7 @@ export default function WalletPage() {
       sharePct: 60.9,
       dotColor: 'bg-[#F3BA2F]',
       iconBg: 'bg-[#F3BA2F]/15 border-[#F3BA2F]/30',
-      imgSrc: '/bnb-logo.png',
+      imgSrc: '/bnb-logo.svg',
       actionLabel: 'Deposit',
       onAction: () => setShowDepositModal(true),
     },
@@ -300,7 +300,7 @@ export default function WalletPage() {
       sharePct: 29.1,
       dotColor: 'bg-[#7A12F5]',
       iconBg: 'bg-[#7A12F5]/15 border-[#7A12F5]/30',
-      imgSrc: '/okn-logo.png',
+      imgSrc: '/okn-logo.svg',
       actionHref: '/app/buy',
       actionLabel: 'Buy More',
     },
@@ -619,7 +619,7 @@ export default function WalletPage() {
               />
               <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#F3BA2F]/15">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/bnb-logo.png" alt="BNB" className="size-4.5 object-contain" />
+                <img src="/bnb-logo.svg" alt="BNB" className="size-4.5 object-contain" />
               </span>
             </div>
           </div>
@@ -660,7 +660,7 @@ export default function WalletPage() {
               />
               <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#7A12F5]/15">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/okn-logo.png" alt="$OKN" className="size-5 object-contain" />
+                <img src="/okn-logo.svg" alt="$OKN" className="size-5 object-contain" />
               </span>
             </div>
           </div>

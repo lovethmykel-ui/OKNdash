@@ -79,9 +79,9 @@ describe('referral-battle-popup session helpers', () => {
     assert.deepEqual(
       REFERRAL_BATTLE_PRIZES.map((p) => p.imageSrc),
       [
-        '/assets/referral-battle/iphone-duo.png',
-        '/assets/referral-battle/iphone-18-pro-max.png',
-        '/assets/referral-battle/iphone-17-air.png',
+        '/assets/referral-battle/iphone-duo.svg',
+        '/assets/referral-battle/iphone-18-pro-max.svg',
+        '/assets/referral-battle/iphone-17-air.svg',
       ],
     );
   });

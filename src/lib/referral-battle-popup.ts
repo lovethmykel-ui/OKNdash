@@ -29,7 +29,7 @@ export const REFERRAL_BATTLE_PRIZES: readonly ReferralBattlePrize[] = [
     placeLabel: '1st PRIZE:',
     title: 'iPhone Duo',
     tier: 'gold',
-    imageSrc: '/assets/referral-battle/iphone-duo.png',
+    imageSrc: '/assets/referral-battle/iphone-duo.svg',
     imageAlt: 'iPhone Duo foldable smartphone',
   },
   {
@@ -37,7 +37,7 @@ export const REFERRAL_BATTLE_PRIZES: readonly ReferralBattlePrize[] = [
     placeLabel: '2nd PRIZE:',
     title: 'iPhone 18 Pro Max',
     tier: 'silver',
-    imageSrc: '/assets/referral-battle/iphone-18-pro-max.png',
+    imageSrc: '/assets/referral-battle/iphone-18-pro-max.svg',
     imageAlt: 'iPhone 18 Pro Max deep burgundy smartphone',
   },
   {
@@ -45,7 +45,7 @@ export const REFERRAL_BATTLE_PRIZES: readonly ReferralBattlePrize[] = [
     placeLabel: '3rd PRIZE:',
     title: 'iPhone 17 Air',
     tier: 'bronze',
-    imageSrc: '/assets/referral-battle/iphone-17-air.png',
+    imageSrc: '/assets/referral-battle/iphone-17-air.svg',
     imageAlt: 'iPhone 17 Air cloud white smartphone',
   },
 ] as const;

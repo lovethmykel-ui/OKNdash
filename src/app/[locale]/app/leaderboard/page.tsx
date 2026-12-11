@@ -206,7 +206,7 @@ export default function LeaderboardPage() {
               <div className="size-full overflow-hidden rounded-full border border-white/25 bg-white/10">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/ambassador-kit/avatars/user.jpg"
+                  src="/ambassador-kit/avatars/user.svg"
                   alt={userDisplayName}
                   referrerPolicy="no-referrer"
                   className="size-full object-cover"

@@ -375,7 +375,7 @@ export default function BuyPage() {
                 </span>
                 <span className="inline-flex items-center gap-2 rounded-full border border-[#7A12F5]/30 bg-[#7A12F5]/15 px-3 py-1.5 text-xs font-extrabold text-[var(--tx)] whitespace-nowrap">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/okn-logo.png" alt="$OKN" className="size-5 rounded-full object-contain" />
+                  <img src="/okn-logo.svg" alt="$OKN" className="size-5 rounded-full object-contain" />
                   <span>$OKN</span>
                 </span>
               </div>
@@ -662,7 +662,7 @@ export default function BuyPage() {
                     className="mt-5 inline-flex items-center justify-center gap-2.5 rounded-2xl border border-[#7A12F5]/35 bg-[#7A12F5]/14 px-5 py-3 shadow-[0_0_24px_rgba(122,18,245,0.18)]"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/okn-logo.png" alt="$OKN" className="size-7 rounded-full object-contain" />
+                    <img src="/okn-logo.svg" alt="$OKN" className="size-7 rounded-full object-contain" />
                     <AnimatedCounter
                       key={successReceipt.oknAmount}
                       target={successReceipt.oknAmount}

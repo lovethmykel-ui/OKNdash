@@ -23,7 +23,7 @@ export function PolymarketAgentTile() {
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/polymarket.png"
+        src="/polymarket.svg"
         alt="Polymarket"
         referrerPolicy="no-referrer"
         className="size-full scale-[1.08] object-cover"

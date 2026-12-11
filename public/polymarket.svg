@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" fill="#1452F5" />
+  <path
+    fill="#FFFFFF"
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M299 67 L82 127 L82 273 L299 333 Z M278 96 L124 138 L278 181 Z M103 155 L254 200 L103 245 Z M278 219 L124 262 L278 304 Z"
+  />
+</svg>

@@ -135,7 +135,7 @@ function hydrateOnce() {
                 avatarSrc:
                   row.avatarSrc ||
                   seedMatch?.avatarSrc ||
-                  (row.isCurrentUser ? '/ambassador-kit/avatars/user.jpg' : undefined),
+                  (row.isCurrentUser ? '/ambassador-kit/avatars/user.svg' : undefined),
               };
             })
           : INITIAL_STATE.leaderboard,
@@ -291,7 +291,7 @@ export function approveAmbassadorApplication(
     handle: target.handle,
     initials,
     avatarBg: 'linear-gradient(135deg, #7A12F5 0%, #9333EA 50%, #3B82F6 100%)',
-    avatarSrc: isMine ? '/ambassador-kit/avatars/user.jpg' : '/ambassador-kit/avatars/elena.jpg',
+    avatarSrc: isMine ? '/ambassador-kit/avatars/user.svg' : '/ambassador-kit/avatars/elena.svg',
     tier: offer.tier,
     commissionRatePct: clampedRate,
     verifiedBuyers: isMine ? DEFAULT_PERFORMANCE.verifiedBuyers : 41,

@@ -423,7 +423,7 @@ const DEFAULT_INVITED_FRIENDS: InvitedFriendRow[] = [
                 <div className="size-8 overflow-hidden rounded-full border-2 border-[var(--s1)] bg-[var(--s2)] shadow-xs">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/ambassador-kit/avatars/solace.jpg"
+                    src="/ambassador-kit/avatars/solace.svg"
                     alt=""
                     referrerPolicy="no-referrer"
                     className="size-full object-cover"
@@ -432,7 +432,7 @@ const DEFAULT_INVITED_FRIENDS: InvitedFriendRow[] = [
                 <div className="size-8 overflow-hidden rounded-full border-2 border-[var(--s1)] bg-[var(--s2)] shadow-xs">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/ambassador-kit/avatars/kaito.jpg"
+                    src="/ambassador-kit/avatars/kaito.svg"
                     alt=""
                     referrerPolicy="no-referrer"
                     className="size-full object-cover"
@@ -441,7 +441,7 @@ const DEFAULT_INVITED_FRIENDS: InvitedFriendRow[] = [
                 <div className="size-8 overflow-hidden rounded-full border-2 border-[var(--s1)] bg-[var(--s2)] shadow-xs">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/ambassador-kit/avatars/elena.jpg"
+                    src="/ambassador-kit/avatars/elena.svg"
                     alt=""
                     referrerPolicy="no-referrer"
                     className="size-full object-cover"

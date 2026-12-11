@@ -528,7 +528,7 @@ function ProfileTab({ user, isLoading, showGuest }: TabStateProps) {
             <div className="relative size-11 shrink-0 overflow-hidden rounded-full border border-[var(--line)] bg-[var(--s2)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/ambassador-kit/avatars/user.jpg"
+                src="/ambassador-kit/avatars/user.svg"
                 alt=""
                 referrerPolicy="no-referrer"
                 className="size-full object-cover"

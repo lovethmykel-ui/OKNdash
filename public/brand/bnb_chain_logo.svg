@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <g fill="#F3BA2F">
+    <path d="M128 18 L194 84 L172 106 L128 62 L84 106 L62 84 Z" />
+    <path d="M128 106 L150 128 L128 150 L106 128 Z" />
+    <path d="M40 106 L62 128 L40 150 L18 128 Z" />
+    <path d="M216 106 L238 128 L216 150 L194 128 Z" />
+    <path d="M128 238 L62 172 L84 150 L128 194 L172 150 L194 172 Z" />
+  </g>
+</svg>

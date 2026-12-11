@@ -107,7 +107,7 @@ function AmbassadorCrestArtwork() {
           <div className="flex items-center justify-between">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/brand/oknexus-logo-white.png"
+              src="/brand/oknexus-logo-white.svg"
               alt="OKNexus"
               className="size-4 object-contain"
             />
@@ -210,7 +210,7 @@ function PhoneToastArtwork() {
         <div className="absolute right-[6px] top-[21px] z-30 flex items-center gap-1.5 rounded-[10px] bg-white px-2 py-1 text-[#0F172A] shadow-[0_6px_18px_rgba(0,0,0,0.32)] ring-1 ring-black/5">
           <span className="flex size-4.5 shrink-0 items-center justify-center rounded-full bg-[#0F172A] p-0.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/okn-logo.png" alt="$OKN" className="size-full object-contain" />
+            <img src="/okn-logo.svg" alt="$OKN" className="size-full object-contain" />
           </span>
           <div className="min-w-0 leading-tight">
             <div className="whitespace-nowrap text-[7.5px] font-extrabold tracking-tight text-[#0F172A]">
@@ -266,7 +266,7 @@ function TradeStackArtwork() {
             <div className="flex items-center gap-1 min-w-0">
               <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-[#0F172A] p-0.5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/polymarket.png" alt="Polymarket" className="size-full object-contain" />
+                <img src="/polymarket.svg" alt="Polymarket" className="size-full object-contain" />
               </span>
               <span className="truncate text-[7.5px] font-extrabold tracking-tight text-[#0F172A]">
                 #1 Whale
@@ -349,7 +349,7 @@ function MetalVaultCardArtwork() {
 
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/brand/bnb_chain_logo.png"
+              src="/brand/bnb_chain_logo.svg"
               alt="BNB"
               className="size-[18px] object-contain drop-shadow-[0_1px_4px_rgba(243,186,47,0.45)]"
             />

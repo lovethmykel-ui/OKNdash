@@ -129,7 +129,7 @@ export function OknLoginView() {
         <div className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/brand/OKN_logo_transparent.png"
+            src="/brand/OKN_logo_transparent.svg"
             alt="OKNexus"
             referrerPolicy="no-referrer"
             className="size-8 sm:size-9 shrink-0 object-contain"
@@ -286,7 +286,7 @@ export function OknLoginView() {
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/brand/assure_defi_badge.webp"
+              src="/brand/assure_defi_badge.svg"
               alt="Assure DeFi"
               referrerPolicy="no-referrer"
               className="size-4 object-contain"

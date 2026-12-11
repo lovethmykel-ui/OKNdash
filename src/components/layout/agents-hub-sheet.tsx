@@ -217,7 +217,7 @@ export function AgentsHubSheet({ open, onClose }: AgentsHubSheetProps) {
               <span className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-[#1652F0]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/polymarket.png"
+                  src="/polymarket.svg"
                   alt="Polymarket"
                   referrerPolicy="no-referrer"
                   className="size-full object-cover"

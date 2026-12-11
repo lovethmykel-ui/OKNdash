@@ -77,7 +77,7 @@ export default function NotFound() {
         {/* Brand mark */}
         <motion.div variants={item}>
           <Link href="/" className="mb-10 flex items-center gap-2">
-            <Image src="/OKN.png" alt={t('logoAlt')} width={36} height={36} className="size-9" />
+            <Image src="/OKN.svg" alt={t('logoAlt')} width={36} height={36} className="size-9" />
             <span className="font-display text-lg font-bold tracking-tight">$OKN</span>
           </Link>
         </motion.div>

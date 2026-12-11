@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="sealGold" cx="45%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#ECE048" />
+      <stop offset="70%" stop-color="#DFCD32" />
+      <stop offset="100%" stop-color="#C8B420" />
+    </radialGradient>
+    <path id="topArc" d="M 54 128 A 74 74 0 1 1 202 128" />
+    <path id="botArc" d="M 46 132 A 82 82 0 0 0 210 132" />
+  </defs>
+  <path d="M 128 24 Q 143.79 8.04 154.92 27.54 Q 174.3 16.21 180 37.93 Q 201.66 32 201.54 54.46 Q 224 54.34 218.07 76 Q 239.79 81.7 228.46 101.08 Q 247.96 112.21 232 128 Q 247.96 143.79 228.46 154.92 Q 239.79 174.3 218.07 180 Q 224 201.66 201.54 201.54 Q 201.66 224 180 218.07 Q 174.3 239.79 154.92 228.46 Q 143.79 247.96 128 232 Q 112.21 247.96 101.08 228.46 Q 81.7 239.79 76 218.07 Q 54.34 224 54.46 201.54 Q 32 201.66 37.93 180 Q 16.21 174.3 27.54 154.92 Q 8.04 143.79 24 128 Q 8.04 112.21 27.54 101.08 Q 16.21 81.7 37.93 76 Q 32 54.34 54.46 54.46 Q 54.34 32 76 37.93 Q 81.7 16.21 101.08 27.54 Q 112.21 8.04 128 24 Z" fill="url(#sealGold)" />
+  <circle cx="128" cy="128" r="93" stroke="#C5B21E" stroke-width="1.5" fill="none" opacity="0.65" />
+  <text fill="#0E0A26" font-family="system-ui, -apple-system, Arial, sans-serif" font-size="15.5" font-weight="800" letter-spacing="1.6">
+    <textPath href="#topArc" startOffset="50%" text-anchor="middle">VERIFIED BY ASSURE DEFI</textPath>
+  </text>
+  <text fill="#0E0A26" font-family="system-ui, -apple-system, Arial, sans-serif" font-size="13.5" font-weight="800" letter-spacing="1.5">
+    <textPath href="#botArc" startOffset="50%" text-anchor="middle">INTEGRITY ★ TRUST ★ CREDIBILITY</textPath>
+  </text>
+  <!-- Stylized navy A + 4-point star -->
+  <path d="M 129 84 L 164 166 L 146 166 L 122 104 L 129 84 Z" fill="#0E0A26" />
+  <path d="M 107 131 L 111 143 L 123 147 L 111 151 L 107 163 L 103 151 L 91 147 L 103 143 Z" fill="#0E0A26" />
+</svg>

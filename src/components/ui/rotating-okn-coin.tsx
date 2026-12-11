@@ -2,7 +2,6 @@
 
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
-import coinAsset from '../../../public/brand/OKN_coin_transparent_padded.png';
 import { cn } from '@/lib/utils';
 
 interface RotatingOknCoinProps {
@@ -43,7 +42,7 @@ export function RotatingOknCoin({
         className="okn-coin-bounce relative drop-shadow-[0_6px_14px_rgba(122,18,245,0.28)]"
       >
         <Image
-          src={coinAsset}
+          src="/brand/okn-coin.svg"
           alt="$OKN 3D Coin"
           width={size}
           height={size}

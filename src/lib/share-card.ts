@@ -45,7 +45,7 @@ export interface ShareCardModel {
   shareSummary: string;
 }
 
-export const OKNEXUS_WHITE_LOGO_PATH = '/brand/oknexus-logo-white.png';
+export const OKNEXUS_WHITE_LOGO_PATH = '/brand/oknexus-logo-white.svg';
 
 export const SHARE_CARD_VARIANTS: readonly ShareCardVariant[] = [
   'portfolio',

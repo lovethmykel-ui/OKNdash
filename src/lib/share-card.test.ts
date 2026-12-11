@@ -26,7 +26,7 @@ const DEMO_USER: ShareCardUserInput = {
 
 describe('share-card logic & ShareCardOverride', () => {
   it('exposes the pure white OKNexus logo path', () => {
-    assert.equal(OKNEXUS_WHITE_LOGO_PATH, '/brand/oknexus-logo-white.png');
+    assert.equal(OKNEXUS_WHITE_LOGO_PATH, '/brand/oknexus-logo-white.svg');
   });
 
   it('resolves wallet and portfolio routes to portfolio variant', () => {

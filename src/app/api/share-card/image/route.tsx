@@ -1,5 +1,3 @@
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import { ImageResponse } from 'next/og';
 import type { NextRequest } from 'next/server';
 import {
@@ -11,18 +9,27 @@ import {
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-let cachedWhiteLogoDataUri: string | null = null;
-
-async function getWhiteLogoDataUri(): Promise<string | null> {
-  if (cachedWhiteLogoDataUri) return cachedWhiteLogoDataUri;
-  try {
-    const filePath = path.join(process.cwd(), 'public', 'brand', 'oknexus-logo-white.png');
-    const buf = await readFile(filePath);
-    cachedWhiteLogoDataUri = `data:image/png;base64,${buf.toString('base64')}`;
-    return cachedWhiteLogoDataUri;
-  } catch {
-    return null;
-  }
+function WhiteOknMark({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 512 512" fill="none">
+      <path
+        d="M 41 251 C 32 251 33 240 36 227 C 56 135 129 63 221 43 C 239 39 258 39 266 42 C 272 45 270 53 263 60 L 207 109 C 202 114 196 116 189 118 C 134 134 94 176 79 224 C 76 232 71 239 63 244 L 49 250 C 46 251 43 251 41 251 Z"
+        fill="#FFFFFF"
+      />
+      <path
+        d="M 339 42 L 434 42 C 442 42 446 50 440 57 L 176 318 C 171 323 171 329 176 334 L 302 458 C 308 464 304 472 296 472 L 198 472 C 191 472 185 469 180 464 L 58 342 C 49 333 49 318 58 309 L 325 48 C 329 44 334 42 339 42 Z"
+        fill="#FFFFFF"
+      />
+      <path
+        d="M 251 292 C 257 286 266 286 273 292 L 457 458 C 464 464 460 472 451 472 L 357 472 C 350 472 344 469 339 464 L 224 349 C 216 341 216 328 224 319 L 251 292 Z"
+        fill="#FFFFFF"
+      />
+      <path
+        d="M 412 124 C 417 120 424 121 429 127 C 464 176 479 241 470 306 C 466 338 455 369 439 396 C 434 404 426 405 419 399 L 389 370 C 383 364 381 356 385 347 C 406 299 406 242 384 193 C 381 186 381 178 386 171 L 407 132 C 409 128 410 126 412 124 Z"
+        fill="#FFFFFF"
+      />
+    </svg>
+  );
 }
 
 export async function GET(req: NextRequest) {
@@ -32,7 +39,6 @@ export async function GET(req: NextRequest) {
   });
 
   const snap = parseShareCardQueryParams(rawParams);
-  const logoUri = await getWhiteLogoDataUri();
   const curve = getShareCardCurveShape(snap.variant, snap.timeframe);
   const accentColor = snap.isPositive ? '#18E074' : '#FF5A5F';
   const chart = buildChartSvgPaths(curve, 440, 210, 18, 22);
@@ -198,10 +204,7 @@ export async function GET(req: NextRequest) {
                 border: '1px solid rgba(255,255,255,0.1)',
               }}
             >
-              {logoUri ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={logoUri} alt="OKNexus" width={26} height={26} />
-              ) : null}
+              <WhiteOknMark size={26} />
               <span style={{ color: '#FFFFFF', fontSize: '18px', fontWeight: 800, letterSpacing: '-0.02em' }}>
                 OKNexus
               </span>
@@ -249,10 +252,7 @@ export async function GET(req: NextRequest) {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            {logoUri ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={logoUri} alt="OKNexus" width={42} height={42} />
-            ) : null}
+            <WhiteOknMark size={42} />
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <span style={{ color: '#FFFFFF', fontSize: '30px', fontWeight: 900, lineHeight: 1.05 }}>
                 OKNexus
