@@ -11,13 +11,13 @@ interface RotatingOknCoinProps {
 }
 
 /**
- * Displays the 3D $OKN coin PNG asset with a continuous bouncing animation
+ * Displays the 3D $OKN coin SVG asset with a continuous 3D Y-axis spinning animation
  * and a reactive floor shadow (SSR-safe via CSS keyframes, zero hydration mismatch).
  */
 export function RotatingOknCoin({
   size = 52,
   className,
-  durationSec = 2.2,
+  durationSec = 3.2,
 }: RotatingOknCoinProps) {
   const durationStyle = {
     width: size,
@@ -39,7 +39,7 @@ export function RotatingOknCoin({
       />
       <div
         style={{ width: size, height: size }}
-        className="okn-coin-bounce relative drop-shadow-[0_6px_14px_rgba(122,18,245,0.28)]"
+        className="okn-coin-spin relative drop-shadow-[0_6px_14px_rgba(122,18,245,0.28)]"
       >
         <Image
           src="/brand/okn-coin.svg"
