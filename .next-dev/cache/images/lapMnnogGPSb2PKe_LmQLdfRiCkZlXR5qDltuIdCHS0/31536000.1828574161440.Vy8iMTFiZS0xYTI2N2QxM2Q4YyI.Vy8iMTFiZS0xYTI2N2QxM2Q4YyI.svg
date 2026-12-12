@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="coinRimOuter" x1="48" y1="48" x2="464" y2="464" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE680" />
+      <stop offset="28%" stop-color="#F7B500" />
+      <stop offset="56%" stop-color="#D946EF" />
+      <stop offset="82%" stop-color="#7A12F5" />
+      <stop offset="100%" stop-color="#09B4FF" />
+    </linearGradient>
+    <linearGradient id="coinBevelInner" x1="88" y1="64" x2="424" y2="448" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF5C2" />
+      <stop offset="35%" stop-color="#C084FC" />
+      <stop offset="70%" stop-color="#6D28D9" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+    <radialGradient id="coinDish" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="36%" stop-color="#EFE4FF" />
+      <stop offset="76%" stop-color="#C4A6FB" />
+      <stop offset="100%" stop-color="#8B5CF6" />
+    </radialGradient>
+    <linearGradient id="coinSpec" x1="110" y1="60" x2="360" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.72)" />
+      <stop offset="38%" stop-color="rgba(255,255,255,0.12)" />
+      <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+    </linearGradient>
+    <linearGradient id="coinGoldL" x1="145" y1="255" x2="265" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E67700" />
+      <stop offset="55%" stop-color="#FFA90A" />
+      <stop offset="100%" stop-color="#FFDE45" />
+    </linearGradient>
+    <linearGradient id="coinGoldR" x1="342" y1="185" x2="364" y2="338" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE652" />
+      <stop offset="55%" stop-color="#FFC700" />
+      <stop offset="100%" stop-color="#E28D00" />
+    </linearGradient>
+    <linearGradient id="coinPurple" x1="360" y1="125" x2="178" y2="376" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF34F0" />
+      <stop offset="48%" stop-color="#9A16F5" />
+      <stop offset="100%" stop-color="#4A06B5" />
+    </linearGradient>
+    <linearGradient id="coinCyan" x1="252" y1="276" x2="372" y2="378" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3BF5FF" />
+      <stop offset="55%" stop-color="#05AFFF" />
+      <stop offset="100%" stop-color="#006EF0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Symmetrical Circular Metallic Rim & Inner Bevel -->
+  <circle cx="256" cy="256" r="246" fill="url(#coinRimOuter)" />
+  <circle cx="256" cy="256" r="224" fill="url(#coinBevelInner)" stroke="rgba(255,255,255,0.62)" stroke-width="4" />
+
+  <!-- Recessed Brushed Coin Face -->
+  <circle cx="256" cy="256" r="196" fill="url(#coinDish)" stroke="rgba(76,29,149,0.34)" stroke-width="6" />
+  <circle cx="256" cy="256" r="186" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" />
+  <circle cx="256" cy="256" r="190" fill="url(#coinSpec)" />
+
+  <!-- Raised Centered OKNexus Emblem -->
+  <g transform="translate(116, 116) scale(0.547)">
+    <path
+      d="M 41 251 C 32 251 33 240 36 227 C 56 135 129 63 221 43 C 239 39 258 39 266 42 C 272 45 270 53 263 60 L 207 109 C 202 114 196 116 189 118 C 134 134 94 176 79 224 C 76 232 71 239 63 244 L 49 250 C 46 251 43 251 41 251 Z"
+      fill="url(#coinGoldL)"
+      stroke="rgba(255,255,255,0.58)"
+      stroke-width="3"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M 339 42 L 434 42 C 442 42 446 50 440 57 L 176 318 C 171 323 171 329 176 334 L 302 458 C 308 464 304 472 296 472 L 198 472 C 191 472 185 469 180 464 L 58 342 C 49 333 49 318 58 309 L 325 48 C 329 44 334 42 339 42 Z"
+      fill="url(#coinPurple)"
+      stroke="rgba(255,255,255,0.52)"
+      stroke-width="3"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M 251 292 C 257 286 266 286 273 292 L 457 458 C 464 464 460 472 451 472 L 357 472 C 350 472 344 469 339 464 L 224 349 C 216 341 216 328 224 319 L 251 292 Z"
+      fill="url(#coinCyan)"
+      stroke="rgba(255,255,255,0.52)"
+      stroke-width="3"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M 412 124 C 417 120 424 121 429 127 C 464 176 479 241 470 306 C 466 338 455 369 439 396 C 434 404 426 405 419 399 L 389 370 C 383 364 381 356 385 347 C 406 299 406 242 384 193 C 381 186 381 178 386 171 L 407 132 C 409 128 410 126 412 124 Z"
+      fill="url(#coinGoldR)"
+      stroke="rgba(255,255,255,0.58)"
+      stroke-width="3"
+      stroke-linejoin="round"
+    />
+  </g>
+</svg>

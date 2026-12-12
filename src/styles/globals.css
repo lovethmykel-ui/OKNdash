@@ -759,46 +759,7 @@ body::before {
   );
 }
 
-/* 3D $OKN Coin Continuous Spin Animation */
-@keyframes oknCoinSpin {
-  0% {
-    transform: perspective(260px) rotateY(0deg);
-  }
-  100% {
-    transform: perspective(260px) rotateY(360deg);
-  }
-}
-
-@keyframes oknCoinShadow {
-  0%,
-  50%,
-  100% {
-    transform: scaleX(1) scaleY(1);
-    opacity: 0.42;
-  }
-  25%,
-  75% {
-    transform: scaleX(0.32) scaleY(0.85);
-    opacity: 0.2;
-  }
-}
-
-.okn-coin-spin {
-  animation: oknCoinSpin var(--okn-coin-duration, 3.2s) linear infinite;
-  will-change: transform;
-  transform-origin: center center;
-  transform-style: preserve-3d;
-  backface-visibility: visible;
-}
-
-.okn-coin-shadow {
-  animation: oknCoinShadow var(--okn-coin-duration, 3.2s) linear infinite;
-  will-change: transform, opacity;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .okn-coin-spin,
-  .okn-coin-shadow,
   .okn-cart-wiggle,
   .okn-page-enter {
     animation: none !important;

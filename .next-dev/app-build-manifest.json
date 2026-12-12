@@ -31,6 +31,11 @@
       "static/chunks/main-app.js",
       "static/chunks/app/[locale]/login/page.js"
     ],
+    "/api/auth/session/route": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/api/auth/session/route.js"
+    ],
     "/[locale]/app/layout": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
@@ -56,20 +61,15 @@
       "static/chunks/main-app.js",
       "static/chunks/app/[locale]/app/not-found.js"
     ],
-    "/[locale]/app/tasks/loading": [
+    "/[locale]/app/portfolio/loading": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/[locale]/app/tasks/loading.js"
+      "static/chunks/app/[locale]/app/portfolio/loading.js"
     ],
-    "/[locale]/app/tasks/page": [
+    "/[locale]/app/portfolio/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/[locale]/app/tasks/page.js"
-    ],
-    "/api/share-card/image/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/share-card/image/route.js"
+      "static/chunks/app/[locale]/app/portfolio/page.js"
     ]
   }
 }

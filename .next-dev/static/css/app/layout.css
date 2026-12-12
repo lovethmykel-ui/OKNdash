@@ -1123,6 +1123,10 @@
     width: 68px;
     height: 68px;
   }
+  .size-\[82\%\] {
+    width: 82%;
+    height: 82%;
+  }
   .size-\[110px\] {
     width: 110px;
     height: 110px;
@@ -1558,9 +1562,6 @@
   }
   .w-\[62px\] {
     width: 62px;
-  }
-  .w-\[66\%\] {
-    width: 66%;
   }
   .w-\[78\%\] {
     width: 78%;
@@ -2948,9 +2949,6 @@
   }
   .bg-\[\#7A12F5\]\/35 {
     background-color: color-mix(in oklab, #7A12F5 35%, transparent);
-  }
-  .bg-\[\#7A12F5\]\/40 {
-    background-color: color-mix(in oklab, #7A12F5 40%, transparent);
   }
   .bg-\[\#7A12F5\]\/75 {
     background-color: color-mix(in oklab, #7A12F5 75%, transparent);
@@ -6124,10 +6122,6 @@
     --tw-blur: blur(var(--blur-3xl));
     filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
   }
-  .blur-\[4px\] {
-    --tw-blur: blur(4px);
-    filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
-  }
   .blur-\[8px\] {
     --tw-blur: blur(8px);
     filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
@@ -6157,11 +6151,6 @@
   }
   .drop-shadow-\[0_2px_6px_rgba\(122\,18\,245\,0\.35\)\] {
     --tw-drop-shadow-size: drop-shadow(0 2px 6px var(--tw-drop-shadow-color, rgba(122,18,245,0.35)));
-    --tw-drop-shadow: var(--tw-drop-shadow-size);
-    filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
-  }
-  .drop-shadow-\[0_6px_14px_rgba\(122\,18\,245\,0\.28\)\] {
-    --tw-drop-shadow-size: drop-shadow(0 6px 14px var(--tw-drop-shadow-color, rgba(122,18,245,0.28)));
     --tw-drop-shadow: var(--tw-drop-shadow-size);
     filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
   }
@@ -10329,11 +10318,6 @@
       background-color: color-mix(in oklab, #7A12F5 22%, transparent);
     }
   }
-  .dark\:bg-\[\#09B4FF\]\/35 {
-    &:is(.dark *) {
-      background-color: color-mix(in oklab, #09B4FF 35%, transparent);
-    }
-  }
   .dark\:bg-\[\#229ED9\]\/\[0\.12\] {
     &:is(.dark *) {
       background-color: color-mix(in oklab, #229ED9 12%, transparent);
@@ -11957,41 +11941,7 @@ body::before {
     rgba(0, 0, 0, 0)
   );
 }
-@keyframes oknCoinSpin {
-  0% {
-    transform: perspective(260px) rotateY(0deg);
-  }
-  100% {
-    transform: perspective(260px) rotateY(360deg);
-  }
-}
-@keyframes oknCoinShadow {
-  0%,
-  50%,
-  100% {
-    transform: scaleX(1) scaleY(1);
-    opacity: 0.42;
-  }
-  25%,
-  75% {
-    transform: scaleX(0.32) scaleY(0.85);
-    opacity: 0.2;
-  }
-}
-.okn-coin-spin {
-  animation: oknCoinSpin var(--okn-coin-duration, 3.2s) linear infinite;
-  will-change: transform;
-  transform-origin: center center;
-  transform-style: preserve-3d;
-  backface-visibility: visible;
-}
-.okn-coin-shadow {
-  animation: oknCoinShadow var(--okn-coin-duration, 3.2s) linear infinite;
-  will-change: transform, opacity;
-}
 @media (prefers-reduced-motion: reduce) {
-  .okn-coin-spin,
-  .okn-coin-shadow,
   .okn-cart-wiggle,
   .okn-page-enter {
     animation: none !important;
